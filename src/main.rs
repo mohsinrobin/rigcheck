@@ -2,6 +2,8 @@
 mod advisor;
 mod cpu_db;
 mod gpu_db;
+#[allow(dead_code)]
+mod linux_devices;
 mod knowledge;
 mod report;
 mod spec;

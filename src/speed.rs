@@ -128,7 +128,8 @@ fn evaluate(s: &Spec) -> (Vec<Finding>, Vec<String>) {
     if !s.software.services.is_empty() {
         let kinds: Vec<&str> = auto_third_party(s).into_iter().filter_map(service_kind).collect();
         let known = kinds.len();
-        if known >= 1 {
+        // ponytail: 1–2 always-on vendor services (Chrome's updater, a VPN) are normal on a healthy PC.
+        if known >= 3 {
             let sev = if known >= 8 { Severity::Medium } else { Severity::Low };
             // Only updaters and printer helpers are safe to set to Manual; the rest belongs to a program you either use or uninstall.
             let manual = kinds.iter().any(|k| matches!(*k, "Updater" | "Printer helper"));
@@ -492,10 +493,24 @@ mod tests {
         assert_eq!(kind("AnyDesk", "AnyDesk Service"), Some("Remote access"));
     }
 
+    /// Every PC with Chrome has Google's updater service; one or two such services are normal.
+    #[test]
+    fn one_or_two_vendor_services_are_normal() {
+        let mut s = clean();
+        s.software.services = vec![svc("gupdate", "Google Update Service", "C:\\g\\GoogleUpdate.exe")];
+        assert!(findings(&s).iter().all(|x| x.part != "Services"));
+        s.software.services.push(svc("edgeupdate", "Microsoft Edge Update Service", "C:\\e\\MicrosoftEdgeUpdate.exe"));
+        assert!(findings(&s).iter().all(|x| x.part != "Services"));
+    }
+
     #[test]
     fn services_advice_only_suggests_manual_for_updaters_and_printer_helpers() {
         let mut s = clean();
-        s.software.services = vec![svc("WireGuardTunnel$wg0", "WireGuard Tunnel", "C:\\Program Files\\WireGuard\\wireguard.exe"), svc("AnyDesk", "AnyDesk Service", "C:\\AnyDesk.exe")];
+        s.software.services = vec![
+            svc("WireGuardTunnel$wg0", "WireGuard Tunnel", "C:\\Program Files\\WireGuard\\wireguard.exe"),
+            svc("AnyDesk", "AnyDesk Service", "C:\\AnyDesk.exe"),
+            svc("TeamViewer", "TeamViewer", "C:\\TeamViewer\\TeamViewer_Service.exe"),
+        ];
         let f = findings(&s);
         let v = f.iter().find(|x| x.part == "Services").unwrap();
         assert!(!v.action.contains("Manual") && v.action.contains("leave it if you use it; uninstall the program if you don't"), "{}", v.action);

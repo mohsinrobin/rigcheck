@@ -12,7 +12,8 @@ $cpu  = Get-CimInstance Win32_Processor | Select-Object -First 1
 
 $sb = Reg 'HKLM:\SYSTEM\CurrentControlSet\Control\SecureBoot\State' 'UEFISecureBootEnabled'
 # null when the probe itself fails, so "unknown" is never reported as "Not found".
-$tpm = Try-Get { @(Get-PnpDevice -Class SecurityDevices -PresentOnly -ErrorAction Stop | Where-Object FriendlyName -like '*Trusted Platform*').Count -gt 0 }
+# Not by the (localized) FriendlyName: a SecurityDevices device, or the ACPI TPM 2.0 hardware ID MSFT0101.
+$tpm = Try-Get { (@(Get-PnpDevice -Class SecurityDevices -PresentOnly -ErrorAction Stop).Count -gt 0) -or (@(Get-CimInstance Win32_PnPEntity -Filter "PNPDeviceID LIKE 'ACPI\\MSFT0101%'" -ErrorAction Stop).Count -gt 0) }
 $chassis = [int[]]@(Try-Get { (Get-CimInstance Win32_SystemEnclosure -ErrorAction Stop | Select-Object -First 1).ChassisTypes })
 
 $system = [ordered]@{

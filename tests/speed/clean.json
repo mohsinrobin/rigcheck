@@ -1,0 +1,81 @@
+{
+ "speed": {
+  "checked": true,
+  "power_plan": "Balanced",
+  "on_battery": false,
+  "volumes": [
+   {
+    "letter": "C:",
+    "label": "Windows",
+    "size_gb": 475.7,
+    "free_gb": 200.0,
+    "system": true
+   }
+  ],
+  "temp_mb": 300.0,
+  "downloads_mb": 1200.0,
+  "ram_used_pct": 55.0,
+  "commit_used_gb": 9.0,
+  "commit_limit_gb": 23.3,
+  "top_memory": [
+   {
+    "name": "chrome",
+    "value": 1800.0
+   },
+   {
+    "name": "code",
+    "value": 700.0
+   }
+  ],
+  "top_cpu": [
+   {
+    "name": "chrome",
+    "value": 4.0
+   }
+  ],
+  "uptime_days": 2.0,
+  "sysmain_running": true,
+  "search_indexer_running": true
+ },
+ "software": {
+  "programs": [
+   {
+    "name": "7-Zip",
+    "publisher": "Igor Pavlov",
+    "version": "23.01"
+   }
+  ],
+  "services": [
+   {
+    "name": "Spooler",
+    "display": "Print Spooler",
+    "start_mode": "Auto",
+    "state": "Running",
+    "microsoft": true,
+    "path": "C:\\Windows\\System32\\spoolsv.exe"
+   },
+   {
+    "name": "Dhcp",
+    "display": "DHCP Client",
+    "start_mode": "Auto",
+    "state": "Running",
+    "microsoft": true,
+    "path": "C:\\Windows\\system32\\svchost.exe"
+   }
+  ],
+  "startup": [
+   {
+    "name": "OneDrive",
+    "command": "C:\\Windows\\OneDrive.exe",
+    "location": "HKCU Run",
+    "enabled": true
+   },
+   {
+    "name": "SecurityHealth",
+    "command": "C:\\Windows\\SecurityHealthSystray.exe",
+    "location": "HKLM Run",
+    "enabled": true
+   }
+  ]
+ }
+}

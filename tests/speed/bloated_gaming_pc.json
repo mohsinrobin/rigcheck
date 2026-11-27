@@ -1,0 +1,460 @@
+{
+ "speed": {
+  "checked": true,
+  "power_plan": "Balanced",
+  "on_battery": false,
+  "volumes": [
+   {
+    "letter": "C:",
+    "label": "Windows",
+    "size_gb": 475.7,
+    "free_gb": 19.0,
+    "system": true
+   },
+   {
+    "letter": "D:",
+    "label": "Games",
+    "size_gb": 931.5,
+    "free_gb": 400.0,
+    "system": false
+   }
+  ],
+  "temp_mb": 6144.0,
+  "downloads_mb": 31000.0,
+  "ram_used_pct": 88.0,
+  "commit_used_gb": 21.5,
+  "commit_limit_gb": 23.3,
+  "top_memory": [
+   {
+    "name": "chrome",
+    "value": 4200.0
+   },
+   {
+    "name": "Discord",
+    "value": 900.0
+   }
+  ],
+  "top_cpu": [
+   {
+    "name": "chrome",
+    "value": 12.0
+   }
+  ],
+  "uptime_days": 40.0,
+  "sysmain_running": true,
+  "search_indexer_running": true
+ },
+ "software": {
+  "programs": [],
+  "services": [
+   {
+    "name": "Spooler",
+    "display": "Print Spooler",
+    "start_mode": "Auto",
+    "state": "Running",
+    "microsoft": true,
+    "path": "C:\\Windows\\System32\\spoolsv.exe"
+   },
+   {
+    "name": "Dhcp",
+    "display": "DHCP Client",
+    "start_mode": "Auto",
+    "state": "Running",
+    "microsoft": true,
+    "path": "C:\\Windows\\system32\\svchost.exe"
+   },
+   {
+    "name": "NordVPNService",
+    "display": "NordVPN Service",
+    "start_mode": "Auto",
+    "state": "Running",
+    "microsoft": false,
+    "path": "C:\\Program Files\\X\\x.exe"
+   },
+   {
+    "name": "OpenVPNService",
+    "display": "OpenVPN Service",
+    "start_mode": "Auto",
+    "state": "Running",
+    "microsoft": false,
+    "path": "C:\\Program Files\\X\\x.exe"
+   },
+   {
+    "name": "TeamViewer",
+    "display": "TeamViewer",
+    "start_mode": "Auto",
+    "state": "Running",
+    "microsoft": false,
+    "path": "C:\\Program Files\\X\\x.exe"
+   },
+   {
+    "name": "AnyDeskService",
+    "display": "AnyDesk Service",
+    "start_mode": "Auto",
+    "state": "Running",
+    "microsoft": false,
+    "path": "C:\\Program Files\\X\\x.exe"
+   },
+   {
+    "name": "SteamClientService",
+    "display": "Steam Client Service",
+    "start_mode": "Auto",
+    "state": "Running",
+    "microsoft": false,
+    "path": "C:\\Program Files\\X\\x.exe"
+   },
+   {
+    "name": "EpicOnlineServices",
+    "display": "Epic Online Services",
+    "start_mode": "Auto",
+    "state": "Running",
+    "microsoft": false,
+    "path": "C:\\Program Files\\X\\x.exe"
+   },
+   {
+    "name": "EasyAntiCheat",
+    "display": "EasyAntiCheat",
+    "start_mode": "Auto",
+    "state": "Running",
+    "microsoft": false,
+    "path": "C:\\Program Files\\X\\x.exe"
+   },
+   {
+    "name": "AdobeAcrobatUpdateService",
+    "display": "Adobe Acrobat Update Service",
+    "start_mode": "Auto",
+    "state": "Running",
+    "microsoft": false,
+    "path": "C:\\Program Files\\X\\x.exe"
+   },
+   {
+    "name": "GoogleUpdateService",
+    "display": "Google Update Service",
+    "start_mode": "Auto",
+    "state": "Running",
+    "microsoft": false,
+    "path": "C:\\Program Files\\X\\x.exe"
+   },
+   {
+    "name": "DellSupportAssist",
+    "display": "Dell SupportAssist",
+    "start_mode": "Auto",
+    "state": "Running",
+    "microsoft": false,
+    "path": "C:\\Program Files\\X\\x.exe"
+   },
+   {
+    "name": "HPAnalyticsservice",
+    "display": "HP Analytics service",
+    "start_mode": "Auto",
+    "state": "Running",
+    "microsoft": false,
+    "path": "C:\\Program Files\\X\\x.exe"
+   },
+   {
+    "name": "RazerChromaSDK",
+    "display": "Razer Chroma SDK",
+    "start_mode": "Auto",
+    "state": "Running",
+    "microsoft": false,
+    "path": "C:\\Program Files\\X\\x.exe"
+   },
+   {
+    "name": "CorsairService",
+    "display": "Corsair Service",
+    "start_mode": "Auto",
+    "state": "Running",
+    "microsoft": false,
+    "path": "C:\\Program Files\\X\\x.exe"
+   },
+   {
+    "name": "LogitechUpdater",
+    "display": "Logitech Updater",
+    "start_mode": "Auto",
+    "state": "Running",
+    "microsoft": false,
+    "path": "C:\\Program Files\\X\\x.exe"
+   },
+   {
+    "name": "EpsonScannerService",
+    "display": "Epson Scanner Service",
+    "start_mode": "Auto",
+    "state": "Running",
+    "microsoft": false,
+    "path": "C:\\Program Files\\X\\x.exe"
+   },
+   {
+    "name": "Misc0",
+    "display": "Vendor Helper 0",
+    "start_mode": "Auto",
+    "state": "Running",
+    "microsoft": false,
+    "path": "C:\\Program Files\\X\\x.exe"
+   },
+   {
+    "name": "Misc1",
+    "display": "Vendor Helper 1",
+    "start_mode": "Auto",
+    "state": "Running",
+    "microsoft": false,
+    "path": "C:\\Program Files\\X\\x.exe"
+   },
+   {
+    "name": "Misc2",
+    "display": "Vendor Helper 2",
+    "start_mode": "Auto",
+    "state": "Running",
+    "microsoft": false,
+    "path": "C:\\Program Files\\X\\x.exe"
+   },
+   {
+    "name": "Misc3",
+    "display": "Vendor Helper 3",
+    "start_mode": "Auto",
+    "state": "Running",
+    "microsoft": false,
+    "path": "C:\\Program Files\\X\\x.exe"
+   },
+   {
+    "name": "Misc4",
+    "display": "Vendor Helper 4",
+    "start_mode": "Auto",
+    "state": "Running",
+    "microsoft": false,
+    "path": "C:\\Program Files\\X\\x.exe"
+   },
+   {
+    "name": "Misc5",
+    "display": "Vendor Helper 5",
+    "start_mode": "Auto",
+    "state": "Running",
+    "microsoft": false,
+    "path": "C:\\Program Files\\X\\x.exe"
+   },
+   {
+    "name": "Misc6",
+    "display": "Vendor Helper 6",
+    "start_mode": "Auto",
+    "state": "Running",
+    "microsoft": false,
+    "path": "C:\\Program Files\\X\\x.exe"
+   },
+   {
+    "name": "Misc7",
+    "display": "Vendor Helper 7",
+    "start_mode": "Auto",
+    "state": "Running",
+    "microsoft": false,
+    "path": "C:\\Program Files\\X\\x.exe"
+   },
+   {
+    "name": "Misc8",
+    "display": "Vendor Helper 8",
+    "start_mode": "Auto",
+    "state": "Running",
+    "microsoft": false,
+    "path": "C:\\Program Files\\X\\x.exe"
+   },
+   {
+    "name": "Misc9",
+    "display": "Vendor Helper 9",
+    "start_mode": "Auto",
+    "state": "Running",
+    "microsoft": false,
+    "path": "C:\\Program Files\\X\\x.exe"
+   },
+   {
+    "name": "Misc10",
+    "display": "Vendor Helper 10",
+    "start_mode": "Auto",
+    "state": "Running",
+    "microsoft": false,
+    "path": "C:\\Program Files\\X\\x.exe"
+   },
+   {
+    "name": "Misc11",
+    "display": "Vendor Helper 11",
+    "start_mode": "Auto",
+    "state": "Running",
+    "microsoft": false,
+    "path": "C:\\Program Files\\X\\x.exe"
+   },
+   {
+    "name": "Misc12",
+    "display": "Vendor Helper 12",
+    "start_mode": "Auto",
+    "state": "Running",
+    "microsoft": false,
+    "path": "C:\\Program Files\\X\\x.exe"
+   },
+   {
+    "name": "Misc13",
+    "display": "Vendor Helper 13",
+    "start_mode": "Auto",
+    "state": "Running",
+    "microsoft": false,
+    "path": "C:\\Program Files\\X\\x.exe"
+   },
+   {
+    "name": "Misc14",
+    "display": "Vendor Helper 14",
+    "start_mode": "Auto",
+    "state": "Running",
+    "microsoft": false,
+    "path": "C:\\Program Files\\X\\x.exe"
+   }
+  ],
+  "startup": [
+   {
+    "name": "Steam",
+    "command": "C:\\Program Files\\Steam\\Steam.exe --autostart",
+    "location": "HKCU Run",
+    "enabled": true
+   },
+   {
+    "name": "Discord",
+    "command": "C:\\Program Files\\Discord\\Discord.exe --autostart",
+    "location": "HKCU Run",
+    "enabled": true
+   },
+   {
+    "name": "EpicGamesLauncher",
+    "command": "C:\\Program Files\\EpicGamesLauncher\\EpicGamesLauncher.exe --autostart",
+    "location": "HKCU Run",
+    "enabled": true
+   },
+   {
+    "name": "Spotify",
+    "command": "C:\\Program Files\\Spotify\\Spotify.exe --autostart",
+    "location": "HKCU Run",
+    "enabled": false
+   },
+   {
+    "name": "AdobeUpdater",
+    "command": "C:\\Program Files\\AdobeUpdater\\AdobeUpdater.exe --autostart",
+    "location": "HKCU Run",
+    "enabled": true
+   },
+   {
+    "name": "GoogleUpdate",
+    "command": "C:\\Program Files\\GoogleUpdate\\GoogleUpdate.exe --autostart",
+    "location": "HKCU Run",
+    "enabled": true
+   },
+   {
+    "name": "Zoom",
+    "command": "C:\\Program Files\\Zoom\\Zoom.exe --autostart",
+    "location": "HKCU Run",
+    "enabled": true
+   },
+   {
+    "name": "CCleaner",
+    "command": "C:\\Program Files\\CCleaner\\CCleaner.exe --autostart",
+    "location": "HKCU Run",
+    "enabled": true
+   },
+   {
+    "name": "Skype",
+    "command": "C:\\Program Files\\Skype\\Skype.exe --autostart",
+    "location": "HKCU Run",
+    "enabled": true
+   },
+   {
+    "name": "OneDrive",
+    "command": "C:\\Program Files\\OneDrive\\OneDrive.exe --autostart",
+    "location": "HKCU Run",
+    "enabled": true
+   },
+   {
+    "name": "Razer Synapse",
+    "command": "C:\\Program Files\\Razer Synapse\\Razer Synapse.exe --autostart",
+    "location": "HKCU Run",
+    "enabled": true
+   },
+   {
+    "name": "Corsair iCUE",
+    "command": "C:\\Program Files\\Corsair iCUE\\Corsair iCUE.exe --autostart",
+    "location": "HKCU Run",
+    "enabled": false
+   },
+   {
+    "name": "Logitech G Hub",
+    "command": "C:\\Program Files\\Logitech G Hub\\Logitech G Hub.exe --autostart",
+    "location": "HKCU Run",
+    "enabled": true
+   },
+   {
+    "name": "Lenovo Vantage",
+    "command": "C:\\Program Files\\Lenovo Vantage\\Lenovo Vantage.exe --autostart",
+    "location": "HKCU Run",
+    "enabled": true
+   },
+   {
+    "name": "EADesktop",
+    "command": "C:\\Program Files\\EADesktop\\EADesktop.exe --autostart",
+    "location": "HKCU Run",
+    "enabled": true
+   },
+   {
+    "name": "UbisoftConnect",
+    "command": "C:\\Program Files\\UbisoftConnect\\UbisoftConnect.exe --autostart",
+    "location": "HKCU Run",
+    "enabled": true
+   },
+   {
+    "name": "iTunesHelper",
+    "command": "C:\\Program Files\\iTunesHelper\\iTunesHelper.exe --autostart",
+    "location": "HKCU Run",
+    "enabled": true
+   },
+   {
+    "name": "MyASUS",
+    "command": "C:\\Program Files\\MyASUS\\MyASUS.exe --autostart",
+    "location": "HKCU Run",
+    "enabled": true
+   },
+   {
+    "name": "Teams",
+    "command": "C:\\Program Files\\Teams\\Teams.exe --autostart",
+    "location": "HKCU Run",
+    "enabled": true
+   },
+   {
+    "name": "MSEdgeUpdate",
+    "command": "C:\\Program Files\\MSEdgeUpdate\\MSEdgeUpdate.exe --autostart",
+    "location": "HKCU Run",
+    "enabled": true
+   },
+   {
+    "name": "Notion",
+    "command": "C:\\Program Files\\Notion\\Notion.exe --autostart",
+    "location": "HKCU Run",
+    "enabled": false
+   },
+   {
+    "name": "Slack",
+    "command": "C:\\Program Files\\Slack\\Slack.exe --autostart",
+    "location": "HKCU Run",
+    "enabled": true
+   },
+   {
+    "name": "Dropbox",
+    "command": "C:\\Program Files\\Dropbox\\Dropbox.exe --autostart",
+    "location": "HKCU Run",
+    "enabled": true
+   },
+   {
+    "name": "Obsidian",
+    "command": "C:\\Program Files\\Obsidian\\Obsidian.exe --autostart",
+    "location": "HKCU Run",
+    "enabled": true
+   },
+   {
+    "name": "Everything",
+    "command": "C:\\Program Files\\Everything\\Everything.exe --autostart",
+    "location": "HKCU Run",
+    "enabled": true
+   }
+  ]
+ }
+}

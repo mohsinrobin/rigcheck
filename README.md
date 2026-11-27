@@ -6,10 +6,12 @@ A small Windows and Linux app that reads your PC's hardware in one click and tel
 - how far each part can be upgraded, and what limits it
 - exactly what to buy for more performance, with alternative models, and what **not** to buy
 - which kinds of work the machine is good for: 20 use cases (office, programming, Android dev, local AI, CAD/BIM, video editing, gaming …) marked ✅ good / ⚠ limited / ⬆ good after a named upgrade / ❌ not suitable
+- **Security** (Windows): open ports, firewall, antivirus, disk encryption, updates and Windows end of support, Remote Desktop and remote-access tools, accounts, hardening settings, old drivers — each with why it matters and how to fix it
+- **Speed** (Windows): why the PC feels slow — startup apps, always-on services, full disk and temp files, memory pressure, power plan, CPU hogs, plus the hardware causes (e.g. mismatched RAM)
 
 Useful before buying a laptop: run it on the machine in the shop.
 
-Read-only, no admin rights, no internet, no install. Values that come from RigCheck's own tables instead of the hardware are labelled `from parts database` / `estimate`.
+Read-only (it never changes your PC; fixes are explained, with buttons that open the right Windows settings page), no admin rights, no internet, no install. Values that come from RigCheck's own tables instead of the hardware are labelled `from parts database` / `estimate`.
 
 ## Download
 

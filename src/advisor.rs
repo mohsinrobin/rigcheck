@@ -56,6 +56,9 @@ impl Mark {
 #[derive(Clone, Debug)]
 pub struct Finding {
     pub severity: Severity,
+    /// Which page family it belongs to (the Upgrade plan only lists Hardware).
+    pub kind: Kind,
+    /// Hardware: the part ("RAM", "Storage"…). Security/Speed: the area ("Network", "Startup"…).
     pub part: &'static str,
     pub title: String,
     pub detail: String,
@@ -63,6 +66,15 @@ pub struct Finding {
     pub buy: Vec<String>,
     pub alternatives: Vec<(String, String)>,
     pub dont_buy: Vec<String>,
+    /// A Windows settings link the UI can open for this fix (e.g. "ms-settings:startupapps").
+    pub settings: Option<&'static str>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kind {
+    Hardware,
+    Security,
+    Speed,
 }
 
 #[derive(Clone, Debug)]
@@ -87,6 +99,8 @@ pub enum Block {
     Kv(String, String, Source),
     Note(Severity, String),
     Table(Vec<String>, Vec<Vec<String>>),
+    /// A button that opens a settings page (label, URI like "ms-settings:startupapps" or "windowsdefender:").
+    Settings(String, &'static str),
 }
 
 #[derive(Clone, Debug)]
@@ -460,8 +474,8 @@ fn use_cases(s: &Spec) -> Vec<UseVerdict> {
 
 // ---------- findings ----------
 
-fn finding(severity: Severity, part: &'static str, title: String) -> Finding {
-    Finding { severity, part, title, detail: String::new(), action: String::new(), buy: vec![], alternatives: vec![], dont_buy: vec![] }
+pub(crate) fn finding(severity: Severity, part: &'static str, title: String) -> Finding {
+    Finding { severity, kind: Kind::Hardware, part, title, detail: String::new(), action: String::new(), buy: vec![], alternatives: vec![], dont_buy: vec![], settings: None }
 }
 
 fn alts(list: &[Alt]) -> Vec<(String, String)> {
@@ -1182,8 +1196,14 @@ pub fn analyze(s: &Spec) -> Analysis {
         source: src,
     };
     let use_cases = use_cases(s);
+    let sec = crate::security::findings(s);
+    let spd = crate::speed::findings(s);
+    let security_page = crate::security::page(s, &sec);
+    let speed_page = crate::speed::page(s, &spd);
     let pages = vec![
         overview(s, &findings),
+        security_page,
+        speed_page,
         cpu_page(s, &findings),
         ram_page(s, &findings, &max_ram),
         gpu_page(s),
@@ -1193,6 +1213,8 @@ pub fn analyze(s: &Spec) -> Analysis {
         upgrade_page(&findings),
         use_case_page(&use_cases),
     ];
+    findings.extend(sec);
+    findings.extend(spd);
     Analysis { findings, max_ram, use_cases, pages }
 }
 
@@ -1312,7 +1334,7 @@ mod tests {
     fn report_has_all_pages() {
         let s = hp();
         let a = analyze(&s);
-        assert_eq!(a.pages.len(), 9);
+        assert_eq!(a.pages.len(), 11);
     }
 
     // ---------- phase 2: synthetic fixtures ----------
@@ -1331,10 +1353,10 @@ mod tests {
         a.pages.iter().map(page_text).collect::<Vec<_>>().join("\n")
     }
 
-    /// analyze() didn't panic and gave the 9 pages and 20 rows.
+    /// analyze() didn't panic and gave the 11 pages and 20 rows.
     fn basics(s: &Spec) -> Analysis {
         let a = analyze(s);
-        assert_eq!(a.pages.len(), 9);
+        assert_eq!(a.pages.len(), 11);
         assert_eq!(a.use_cases.len(), 20);
         a
     }

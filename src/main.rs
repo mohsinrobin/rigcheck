@@ -8,6 +8,8 @@ mod knowledge;
 #[cfg_attr(windows, allow(dead_code))]
 mod linux_scan;
 mod report;
+mod security;
+mod speed;
 mod spec;
 
 use advisor::{Analysis, Block, Severity, analyze};
@@ -68,6 +70,12 @@ fn render(ui: &mut egui::Ui, blocks: &[Block]) {
                     }
                 });
                 ui.add_space(4.0);
+            }
+            Block::Settings(label, uri) => {
+                // Opens a Windows settings page; RigCheck itself never changes anything.
+                if ui.button(format!("⚙ {label}")).clicked() {
+                    let _ = std::process::Command::new(if cfg!(windows) { "explorer" } else { "xdg-open" }).arg(uri).spawn();
+                }
             }
         }
     }

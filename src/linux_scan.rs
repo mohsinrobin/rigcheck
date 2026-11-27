@@ -146,6 +146,8 @@ pub fn scan_root(root: &Path) -> Spec {
         slots: Vec::new(),
         scanned_at: now_utc(),
         platform: "linux".into(),
+        // Security/Speed on Linux: next phase (checked = false → pages say "not checked yet").
+        ..Default::default()
     }
 }
 

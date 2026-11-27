@@ -1,4 +1,4 @@
-//! What the scan script reports about the machine. Shape mirrors scan.ps1's JSON.
+//! What the scan reports about the machine. Shape mirrors the JSON of scan_hw.ps1 (+ the security/speed scripts) on Windows and linux_scan.rs on Linux.
 use serde::{Deserialize, Deserializer, Serialize};
 
 /// WMI can hand back null for any number; treat it as 0 instead of failing the whole scan.
@@ -21,6 +21,12 @@ pub struct Spec {
     pub scanned_at: String,
     /// "windows" or "linux"; empty (older scans) means windows.
     pub platform: String,
+    /// Installed programs, services, startup entries (shared by Security and Speed).
+    pub software: Software,
+    pub security: Security,
+    pub speed: Speed,
+    /// Parts of the scan that failed (the rest still shows).
+    pub scan_errors: Vec<String>,
 }
 
 #[derive(Deserialize, Serialize, Clone, Debug, Default)]
@@ -132,6 +138,166 @@ pub struct Display {
     pub scale_pct: Option<u32>,
 }
 
+// ---------- software, security, speed (filled by scan_security.ps1 / scan_speed.ps1) ----------
+
+#[derive(Deserialize, Serialize, Clone, Debug, Default)]
+#[serde(default)]
+pub struct Software {
+    pub programs: Vec<Program>,
+    pub services: Vec<Service>,
+    pub startup: Vec<StartupItem>,
+}
+
+#[derive(Deserialize, Serialize, Clone, Debug, Default)]
+#[serde(default)]
+pub struct Program {
+    pub name: String,
+    pub publisher: String,
+    pub version: String,
+}
+
+#[derive(Deserialize, Serialize, Clone, Debug, Default)]
+#[serde(default)]
+pub struct Service {
+    pub name: String,
+    pub display: String,
+    /// "Auto" | "Manual" | "Disabled" | "Boot" | "System"
+    pub start_mode: String,
+    /// "Running" | "Stopped" | …
+    pub state: String,
+    /// Binary lives under the Windows folder or is signed by Microsoft.
+    pub microsoft: bool,
+    pub path: String,
+}
+
+#[derive(Deserialize, Serialize, Clone, Debug, Default)]
+#[serde(default)]
+pub struct StartupItem {
+    pub name: String,
+    pub command: String,
+    /// e.g. "HKCU Run", "HKLM Run", "Startup folder"
+    pub location: String,
+    /// false when disabled in Task Manager; None if unknown.
+    pub enabled: Option<bool>,
+}
+
+#[derive(Deserialize, Serialize, Clone, Debug, Default)]
+#[serde(default)]
+pub struct Security {
+    /// false = not scanned (Linux for now, older scans, or the security scan failed).
+    pub checked: bool,
+    pub listening: Vec<Listener>,
+    pub firewall: Vec<FirewallProfile>,
+    /// Display names from Security Center (e.g. "Windows Defender", "Avast Antivirus").
+    pub av_products: Vec<String>,
+    pub defender_realtime: Option<bool>,
+    pub defender_signature_age_days: Option<u32>,
+    pub defender_tamper: Option<bool>,
+    /// System drive: "on" | "off" | "encrypting" | "unsupported" (e.g. Home edition) | "" unknown.
+    pub bitlocker_system: String,
+    pub os_edition: String,
+    /// e.g. "24H2"
+    pub os_display_version: String,
+    pub os_build: Option<u32>,
+    pub last_update_days: Option<u32>,
+    pub rdp_enabled: Option<bool>,
+    pub remote_assistance: Option<bool>,
+    pub uac_enabled: Option<bool>,
+    /// ConsentPromptBehaviorAdmin (0 = never notify … 5 = default).
+    pub uac_level: Option<u32>,
+    pub smb1_enabled: Option<bool>,
+    /// Memory integrity (HVCI).
+    pub hvci: Option<bool>,
+    pub lsa_protection: Option<bool>,
+    pub powershell_v2: Option<bool>,
+    pub autorun_disabled: Option<bool>,
+    pub users: Vec<UserAccount>,
+    /// Non-Microsoft drivers only (inbox drivers are dated 2006 and would all look "old").
+    pub drivers: Vec<DriverInfo>,
+}
+
+#[derive(Deserialize, Serialize, Clone, Debug, Default)]
+#[serde(default)]
+pub struct Listener {
+    pub port: u16,
+    /// "0.0.0.0", "::", "127.0.0.1", …
+    pub address: String,
+    pub process: String,
+    /// "TCP" | "UDP"
+    pub protocol: String,
+}
+
+#[derive(Deserialize, Serialize, Clone, Debug, Default)]
+#[serde(default)]
+pub struct FirewallProfile {
+    /// "Domain" | "Private" | "Public"
+    pub name: String,
+    pub enabled: Option<bool>,
+}
+
+#[derive(Deserialize, Serialize, Clone, Debug, Default)]
+#[serde(default)]
+pub struct UserAccount {
+    pub name: String,
+    pub enabled: bool,
+    pub admin: bool,
+    pub password_required: Option<bool>,
+    /// Built-in Administrator / Guest / DefaultAccount / WDAGUtilityAccount.
+    pub builtin: bool,
+}
+
+#[derive(Deserialize, Serialize, Clone, Debug, Default)]
+#[serde(default)]
+pub struct DriverInfo {
+    pub device: String,
+    /// e.g. "Display", "Net", "HDC", "MEDIA", "Bluetooth"
+    pub class: String,
+    pub provider: String,
+    pub version: String,
+    /// YYYY-MM-DD
+    pub date: String,
+}
+
+#[derive(Deserialize, Serialize, Clone, Debug, Default)]
+#[serde(default)]
+pub struct Speed {
+    /// false = not scanned.
+    pub checked: bool,
+    /// Active power plan name, e.g. "Balanced".
+    pub power_plan: String,
+    pub on_battery: Option<bool>,
+    pub volumes: Vec<Volume>,
+    pub temp_mb: Option<f64>,
+    pub downloads_mb: Option<f64>,
+    pub ram_used_pct: Option<f64>,
+    pub commit_used_gb: Option<f64>,
+    pub commit_limit_gb: Option<f64>,
+    pub top_memory: Vec<ProcUsage>,
+    pub top_cpu: Vec<ProcUsage>,
+    pub uptime_days: Option<f64>,
+    pub sysmain_running: Option<bool>,
+    pub search_indexer_running: Option<bool>,
+}
+
+#[derive(Deserialize, Serialize, Clone, Debug, Default)]
+#[serde(default)]
+pub struct Volume {
+    /// "C:"
+    pub letter: String,
+    pub label: String,
+    pub size_gb: f64,
+    pub free_gb: f64,
+    pub system: bool,
+}
+
+#[derive(Deserialize, Serialize, Clone, Debug, Default)]
+#[serde(default)]
+pub struct ProcUsage {
+    pub name: String,
+    /// MB for memory lists, % of all CPUs for CPU lists.
+    pub value: f64,
+}
+
 #[cfg_attr(not(windows), allow(dead_code))] // Windows scan + tests
 pub fn parse(json: &str) -> Result<Spec, String> {
     // PowerShell may prepend a UTF-8 BOM.
@@ -148,20 +314,28 @@ pub fn scan() -> Result<(Spec, String), String> {
     Ok((spec, raw))
 }
 
-/// Returns the parsed spec and the raw JSON (the HTML report embeds it).
+/// The security and speed scripts print these parts; they're merged into the hardware Spec.
+#[derive(Deserialize, Default)]
+#[serde(default)]
+#[cfg_attr(not(windows), allow(dead_code))]
+struct Part {
+    software: Option<Software>,
+    security: Option<Security>,
+    speed: Option<Speed>,
+}
+
+/// Runs one embedded PowerShell script (temp file + scriptblock, so execution policy doesn't apply)
+/// with a 60 s timeout. Returns stdout.
 #[cfg(windows)]
-pub fn scan() -> Result<(Spec, String), String> {
+fn run_ps(tag: &str, script: &str) -> Result<String, String> {
     use std::io::Read;
     use std::os::windows::process::CommandExt;
     use std::process::Stdio;
     use std::time::{Duration, Instant};
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-    let path = std::env::temp_dir().join("rigcheck-scan.ps1");
-    std::fs::write(&path, include_str!("scan.ps1")).map_err(|e| format!("Could not write scan script: {e}"))?;
-    let cmd = format!(
-        "& ([scriptblock]::Create([IO.File]::ReadAllText('{}')))",
-        path.display().to_string().replace('\'', "''")
-    );
+    let path = std::env::temp_dir().join(format!("rigcheck-{tag}.ps1"));
+    std::fs::write(&path, script).map_err(|e| format!("Could not write scan script: {e}"))?;
+    let cmd = format!("& ([scriptblock]::Create([IO.File]::ReadAllText('{}')))", path.display().to_string().replace('\'', "''"));
     let child = std::process::Command::new("powershell")
         .args(["-NoProfile", "-NonInteractive", "-Command", &cmd])
         .stdin(Stdio::null())
@@ -194,7 +368,7 @@ pub fn scan() -> Result<(Spec, String), String> {
                 let _ = child.kill();
                 let _ = child.wait();
                 let _ = std::fs::remove_file(&path);
-                return Err("Scan timed out after 60 s".into());
+                return Err("timed out after 60 s".into());
             }
             Ok(None) => std::thread::sleep(Duration::from_millis(100)),
             Err(e) => break Err(e),
@@ -202,13 +376,47 @@ pub fn scan() -> Result<(Spec, String), String> {
     };
     let _ = std::fs::remove_file(&path);
     let status = status.map_err(|e| format!("Could not wait for PowerShell: {e}"))?;
-    let stdout = String::from_utf8_lossy(&out_t.join().unwrap_or_default()).into_owned();
-    let stderr = String::from_utf8_lossy(&err_t.join().unwrap_or_default()).into_owned();
-    let spec = parse(&stdout).map_err(|e| {
-        let st = stderr.trim();
-        if st.is_empty() && status.success() { e } else { format!("{e}. Scan {}: {st}", if status.success() { "stderr" } else { "failed" }) }
-    })?;
-    Ok((spec, stdout.trim_start_matches('\u{feff}').trim().to_string()))
+    let stdout = String::from_utf8_lossy(&out_t.join().unwrap_or_default()).trim_start_matches('\u{feff}').trim().to_string();
+    let stderr = String::from_utf8_lossy(&err_t.join().unwrap_or_default()).trim().to_string();
+    if stdout.is_empty() || (!status.success() && !stdout.starts_with('{')) {
+        return Err(if stderr.is_empty() { "no output".into() } else { stderr });
+    }
+    Ok(stdout)
+}
+
+/// Returns the parsed spec and the raw JSON (the HTML report embeds it).
+/// Hardware, security and speed scripts run in parallel; only the hardware part is required.
+#[cfg(windows)]
+pub fn scan() -> Result<(Spec, String), String> {
+    let jobs: Vec<_> = [
+        ("hw", include_str!("scan_hw.ps1")),
+        ("security", include_str!("scan_security.ps1")),
+        ("speed", include_str!("scan_speed.ps1")),
+    ]
+    .into_iter()
+    .map(|(tag, src)| std::thread::spawn(move || run_ps(tag, src)))
+    .collect();
+    let mut outs = jobs.into_iter().map(|j| j.join().unwrap_or_else(|_| Err("scan thread panicked".into())));
+    let hw = outs.next().unwrap().map_err(|e| format!("Scan failed: {e}"))?;
+    let mut spec = parse(&hw)?;
+    for (name, out) in ["Security", "Speed"].into_iter().zip(outs) {
+        match out.and_then(|o| serde_json::from_str::<Part>(&o).map_err(|e| format!("could not read output: {e}"))) {
+            Ok(p) => {
+                if let Some(x) = p.software {
+                    spec.software = x;
+                }
+                if let Some(x) = p.security {
+                    spec.security = x;
+                }
+                if let Some(x) = p.speed {
+                    spec.speed = x;
+                }
+            }
+            Err(e) => spec.scan_errors.push(format!("{name} scan: {e}")),
+        }
+    }
+    let raw = serde_json::to_string_pretty(&spec).map_err(|e| format!("Could not encode scan: {e}"))?;
+    Ok((spec, raw))
 }
 
 #[cfg(test)]

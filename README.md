@@ -44,7 +44,7 @@ cargo zigbuild --release --target x86_64-unknown-linux-gnu.2.31
 
 ## How it works
 
-On Windows `src/scan.ps1` (embedded) collects hardware data through WMI/CIM as JSON; on Linux `src/linux_scan.rs` and `src/linux_devices.rs` read `/sys`, `/proc`, the udev database and `pci.ids` directly. Both produce the same `Spec` (`src/spec.rs`) → `src/advisor.rs` applies plain if/else rules using `src/cpu_db.rs` (CPU families 2018+), `src/gpu_db.rs` (GPU classes) and `src/knowledge.rs` (part alternatives, use-case requirements, per-model overrides) → shown by `src/main.rs` (egui) and `src/report.rs` (HTML).
+On Windows embedded PowerShell scripts (`src/scan_hw.ps1`, `src/scan_security.ps1`, `src/scan_speed.ps1`, run in parallel) collect data through WMI/CIM as JSON; on Linux `src/linux_scan.rs` and `src/linux_devices.rs` read `/sys`, `/proc`, the udev database and `pci.ids` directly. Both produce the same `Spec` (`src/spec.rs`) → `src/advisor.rs` applies plain if/else rules using `src/cpu_db.rs` (CPU families 2018+), `src/gpu_db.rs` (GPU classes) and `src/knowledge.rs` (part alternatives, use-case requirements, per-model overrides) → shown by `src/main.rs` (egui) and `src/report.rs` (HTML).
 
 To teach it a new part or machine, add a row to those tables. Tests use realistic machine scans in `tests/fixtures/` (Windows) and fake `/sys` trees in `tests/linux/` (Linux).
 

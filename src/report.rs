@@ -143,6 +143,8 @@ pub fn report_html(a: &Analysis, s: &Spec, raw_json: &str, scanned_at: &str) -> 
                     }
                     Block::Note(sev, t) => o += &note(*sev, t),
                     Block::Table(h, r) => o += &table(h, r),
+                    // A report can't open settings; name the page instead.
+                    Block::Settings(label, uri) => o += &format!("<p class=\"tag\">{}: {}</p>", esc(label), esc(uri)),
                 }
             }
             if kv_open {

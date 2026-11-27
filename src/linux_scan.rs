@@ -247,8 +247,9 @@ fn battery(root: &Path) -> Option<Battery> {
     let f = |k: &str| num::<u64>(root, &format!("sys/class/power_supply/{n}/{k}"));
     // µWh -> mWh, or µAh x µV -> mWh.
     let volt = f("voltage_min_design");
+    let (f, volt) = (|k: &str| f(k).filter(|v| *v > 0), volt.filter(|v| *v > 0));
     let mwh = |energy: &str, charge: &str| {
-        f(energy).map(|e| e / 1000).or_else(|| f(charge).zip(volt).map(|(c, v)| c * v / 1_000_000_000)).and_then(|m| u32::try_from(m).ok())
+        f(energy).map(|e| e / 1000).filter(|m| *m > 0).or_else(|| f(charge).zip(volt).and_then(|(c, v)| c.checked_mul(v)).map(|x| x / 1_000_000_000)).and_then(|m| u32::try_from(m).ok())
     };
     let (design_mwh, full_mwh) = (mwh("energy_full_design", "charge_full_design"), mwh("energy_full", "charge_full"));
     if design_mwh.is_none() && full_mwh.is_none() {
@@ -460,5 +461,51 @@ mod tests {
         let _ = std::fs::remove_dir_all(&root);
         // and a root that does not exist at all
         assert_eq!(scan_root(Path::new("tests/linux/__nope__")).platform, "linux");
+    }
+
+    pub(crate) fn copy_tree(from: &Path, to: &Path) {
+        std::fs::create_dir_all(to).unwrap();
+        for e in std::fs::read_dir(from).unwrap().flatten() {
+            let t = to.join(e.file_name());
+            if e.path().is_dir() { copy_tree(&e.path(), &t) } else { std::fs::copy(e.path(), t).unwrap(); }
+        }
+    }
+
+    #[test]
+    fn xps_without_udev_has_no_ram_upgrade_advice() {
+        let r = std::env::temp_dir().join(format!("rigcheck_xps_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&r);
+        copy_tree(Path::new("tests/linux/xps13_9310"), &r);
+        std::fs::remove_file(r.join("run/udev/data/+dmi_id")).unwrap();
+        let s = scan_root(&r);
+        let _ = std::fs::remove_dir_all(&r);
+        assert!(s.ram.sticks.is_empty());
+        let a = crate::advisor::analyze(&s);
+        assert!(a.use_cases.iter().all(|u| !u.reason.contains("upgrade RAM")), "{:?}", a.use_cases.iter().map(|u| &u.reason).collect::<Vec<_>>());
+        assert!(a.use_cases.iter().all(|u| !u.reason.contains("15.5")));
+        assert_eq!(crate::advisor::installed_ram(&s), 16.0);
+    }
+
+    #[test]
+    fn battery_zero_values_and_overflow() {
+        let root = std::env::temp_dir().join(format!("rigcheck_bat_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let put = |rel: &str, b: &str| {
+            let p = root.join("sys/class/power_supply/BAT0").join(rel);
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(p, b).unwrap();
+        };
+        put("type", "Battery");
+        put("energy_full_design", "0");
+        put("energy_full", "0");
+        put("charge_full_design", "4000000");
+        put("charge_full", "3000000");
+        put("voltage_min_design", "11400000");
+        let b = battery(&root).unwrap();
+        assert_eq!((b.design_mwh, b.full_mwh), (Some(45600), Some(34200)));
+        put("charge_full_design", &u64::MAX.to_string());
+        let b = battery(&root).unwrap(); // must not overflow-panic
+        assert_eq!((b.design_mwh, b.full_mwh), (None, Some(34200)));
+        let _ = std::fs::remove_dir_all(&root);
     }
 }

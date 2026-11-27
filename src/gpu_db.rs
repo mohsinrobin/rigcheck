@@ -233,7 +233,19 @@ fn intel(t: &[&str]) -> GpuClass {
     g(1, false, "Intel integrated graphics")
 }
 
+/// "AMD GPU [1002:744c]": the name linux_devices makes when pci.ids has no entry, so nothing is known about the part.
+pub fn is_fallback_name(name: &str) -> bool {
+    let Some(ids) = name.strip_suffix(']').and_then(|n| n.rsplit_once(" GPU [")) else { return false };
+    ids.1.split_once(':').is_some_and(|(a, b)| [a, b].iter().all(|h| !h.is_empty() && h.chars().all(|c| c.is_ascii_hexdigit())))
+}
+
 pub fn classify_gpu(name: &str) -> GpuClass {
+    let mut c = classify(name);
+    c.known &= !is_fallback_name(name);
+    c
+}
+
+fn classify(name: &str) -> GpuClass {
     let l = name.to_lowercase();
     let t = toks(&l);
     if l.contains("nvidia") || l.contains("geforce") || l.contains("quadro") || t.contains(&"rtx") || t.contains(&"gtx") {
@@ -345,6 +357,13 @@ mod tests {
         for n in ["NVIDIA GeForce RTX 4090", "NVIDIA GeForce GTX 1650", "AMD Radeon RX 7600", "AMD Radeon RX 9070 XT", "Intel(R) Arc(TM) A770 Graphics",
                   "Intel(R) UHD Graphics 620", "Intel(R) Arc(TM) 140V GPU (16GB)", "AMD Radeon(TM) Graphics", "Microsoft Basic Display Adapter"] {
             assert!(known(n), "{n}");
+        }
+    }
+
+    #[test]
+    fn fallback_names_are_not_known() {
+        for n in ["AMD GPU [1002:744c]", "Intel(R) GPU [8086:56a0]", "Unknown GPU [abcd:1234]", "NVIDIA GPU [10de:0001]"] {
+            assert!(!known(n), "{n}");
         }
     }
 }

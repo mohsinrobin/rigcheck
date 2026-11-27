@@ -1,6 +1,6 @@
 //! If/else rules: Spec + parts tables -> findings, limits, use-case verdicts, pages.
 use crate::cpu_db::{classify_cpu, CpuFamily};
-use crate::gpu_db::classify_gpu;
+use crate::gpu_db::{classify_gpu, is_fallback_name};
 use crate::knowledge::*;
 use crate::spec::*;
 
@@ -202,6 +202,7 @@ enum Solder {
     No,
     Mixed,
     All,
+    Unknown,
 }
 
 fn stick_soldered(st: &Stick) -> bool {
@@ -216,6 +217,10 @@ fn stick_soldered(st: &Stick) -> bool {
 fn solder(s: &Spec) -> Solder {
     if cpu(s).is_some_and(|c| c.on_package_mem) {
         return Solder::All;
+    }
+    // No stick data (old systemd, no root): can't tell soldered from socketed, so promise nothing.
+    if s.ram.sticks.is_empty() {
+        return Solder::Unknown;
     }
     let n = s.ram.sticks.iter().filter(|x| stick_soldered(x)).count();
     if n == 0 {
@@ -263,7 +268,16 @@ fn cache_str(kb: Option<u32>) -> String {
 
 pub fn installed_ram(s: &Spec) -> f64 {
     let sum: f64 = s.ram.sticks.iter().map(|x| x.size_gb).sum();
-    if sum > 0.0 { sum } else { s.ram.total_gb }
+    if sum > 0.0 { sum } else { estimated_ram(s) }
+}
+
+/// No stick data: MemTotal is a bit below the installed size (firmware/iGPU reserve), so round up to the next even GB.
+fn estimated_ram(s: &Spec) -> f64 {
+    (s.ram.total_gb / 2.0).ceil() * 2.0
+}
+
+fn ram_is_estimate(s: &Spec) -> bool {
+    s.ram.sticks.iter().all(|x| x.size_gb <= 0.0)
 }
 
 /// Model table → ModelDb; soldered → what's installed (Hardware); else min(SMBIOS, CPU) → Estimate.
@@ -290,7 +304,7 @@ fn ram_target(s: &Spec) -> f64 {
     let now = installed_ram(s);
     let max = max_ram_gb(s).0;
     let t = match solder(s) {
-        Solder::All => now,
+        Solder::All | Solder::Unknown => now,
         Solder::No => max.unwrap_or(now),
         Solder::Mixed => {
             let sold: f64 = s.ram.sticks.iter().filter(|x| stick_soldered(x)).map(|x| x.size_gb).sum();
@@ -342,7 +356,7 @@ fn shortfalls(c: &Caps, r: &Req) -> Vec<String> {
     if c.ram < r.ram_gb - 0.5 {
         out.push(format!("RAM {} < {}", gb(c.ram), gb(r.ram_gb)));
     }
-    let vram_ok = c.vram.is_none_or(|v| v >= r.vram_gb) || r.or_ram_gb.is_some_and(|x| c.ram >= x - 0.5);
+    let vram_ok = c.vram.is_none_or(|v| v >= r.vram_gb - 0.25) || r.or_ram_gb.is_some_and(|x| c.ram >= x - 0.5);
     if !vram_ok {
         let v = gb(c.vram.unwrap_or(0.0));
         match r.or_ram_gb {
@@ -553,6 +567,12 @@ fn ram_dont_buy(s: &Spec) -> Vec<String> {
     v
 }
 
+/// sys/class/dmi/id had something (a VM or container often has nothing).
+fn has_dmi(s: &Spec) -> bool {
+    let y = &s.system;
+    [&y.manufacturer, &y.model, &y.bios_version, &y.bios_date, &y.sku].iter().any(|x| !x.is_empty())
+}
+
 fn no_sticks_linux(s: &Spec) -> bool {
     is_linux(s) && s.ram.sticks.is_empty()
 }
@@ -562,7 +582,7 @@ fn ram_findings(s: &Spec) -> Vec<Finding> {
     let sold = solder(s);
     let mut out = vec![];
     // Linux without root can't read the sticks: no slot/channel/buy advice from guesses.
-    if no_sticks_linux(s) {
+    if sold == Solder::Unknown {
         return out;
     }
     if sold == Solder::All {
@@ -870,7 +890,7 @@ fn fixed_findings(s: &Spec) -> Vec<Finding> {
         return vec![];
     }
     let mut x = finding(Severity::Info, "CPU/GPU", "CPU and GPU are soldered: they can't be upgraded".into());
-    let ram = if solder(s) == Solder::All { "" } else { "RAM, " };
+    let ram = if matches!(solder(s), Solder::All | Solder::Unknown) { "" } else { "RAM, " };
     let bat = if f == Form::Laptop { ", battery" } else { "" };
     x.detail = format!("In this {} only {ram}storage{bat} can be replaced.", form_word(f));
     vec![x]
@@ -910,6 +930,7 @@ fn overview(s: &Spec, f: &[Finding]) -> Page {
     let sy = &s.system;
     let ram = match solder(s) {
         Solder::All => format!("{} installed (soldered)", gb(installed_ram(s))),
+        _ if ram_is_estimate(s) => format!("{} installed (estimate)", gb(installed_ram(s))),
         _ => format!("{} installed", gb(installed_ram(s))),
     };
     let mut b = vec![
@@ -983,23 +1004,25 @@ fn ram_page(s: &Spec, f: &[Finding], max: &Limit) -> Page {
         opt(x.rated_mhz, " MT/s"), opt(x.configured_mhz, " MT/s"),
     ]).collect();
     let mut b = vec![
-        kv("Installed", gb(installed_ram(s))),
+        if ram_is_estimate(s) { kvs("Installed", gb(installed_ram(s)), Source::Estimate) } else { kv("Installed", gb(installed_ram(s))) },
         kv("Usable / free", format!("{} / {}", gb(r.total_gb), gb(r.free_gb))),
     ];
     match solder(s) {
         Solder::All => b.push(kv("Upgrade", "Soldered: can't be upgraded")),
         Solder::Mixed => b.push(kv("Upgrade", "Partly soldered: only the socketed stick(s) can be upgraded")),
+        Solder::Unknown => b.push(kv("Upgrade", "Unknown: the RAM sticks could not be read")),
         Solder::No => b.push(kvs("Slots used", format!("{} of {}", r.sticks.len(), opt(slots, "")), src)),
     }
     b.push(Block::Table(["Slot", "Size", "Maker", "Part", "Type", "Rated", "Running"].map(String::from).to_vec(), rows));
     b.push(kv("Channel mode", mode));
     b.push(kvs("Max supported", max.value.clone(), max.source));
     // Soldered memory isn't bought, so "supported type" only matters when it can be replaced.
-    if solder(s) != Solder::All {
+    if matches!(solder(s), Solder::No | Solder::Mixed) {
         b.push(kvs("Supported type", ram_type(s), if machine(s).is_some() { Source::ModelDb } else { Source::Hardware }));
     }
     if no_sticks_linux(s) {
-        b.push(Block::Note(Severity::Info, "Stick details need root on this system: run sudo dmidecode -t memory".into()));
+        let hint = if !is_vm(s) && has_dmi(s) { "Stick details need root on this system: run sudo dmidecode -t memory" } else { "Stick details are not available on this system." };
+        b.push(Block::Note(Severity::Info, hint.into()));
     }
     b.extend(notes(f, "RAM"));
     Page { title: "RAM", warn: warn(f, "RAM"), blocks: b }
@@ -1012,9 +1035,9 @@ fn gpu_page(s: &Spec) -> Page {
             g.name.clone(),
             if c.dedicated { "Dedicated".into() } else { "Integrated".into() },
             opt(g.vram_gb.map(gb), ""),
-            format!("{}{}{}", TIER_NAMES[c.tier as usize], if c.cuda { ", CUDA" } else { "" }, if c.known { "" } else { " (estimate)" }),
+            if is_fallback_name(&g.name) { "class unknown".into() } else { format!("{}{}{}", TIER_NAMES[c.tier as usize], if c.cuda { ", CUDA" } else { "" }, if c.known { "" } else { " (estimate)" }) },
             g.driver_version.clone(),
-            g.driver_date.clone(),
+            if g.driver_date.is_empty() { "-".into() } else { g.driver_date.clone() },
         ]
     }).collect();
     let mut b = vec![Block::Table(["GPU", "Type", "VRAM", "Class", "Driver", "Driver date"].map(String::from).to_vec(), rows)];
@@ -1742,5 +1765,80 @@ mod tests {
         }
         s.displays[0].hz = 60;
         assert!(page_text(page(&analyze(&s), "Display")).contains("60 Hz"));
+    }
+
+    fn stickless(total_kb: f64) -> Spec {
+        let mut s = linux_hp();
+        s.ram.sticks.clear();
+        s.ram.slots = None;
+        s.ram.smbios_max_gb = None;
+        s.system.model = "Foo 9000".into();
+        s.ram.total_gb = (total_kb / 1024.0 / 1024.0 * 10.0).round() / 10.0;
+        s
+    }
+
+    #[test]
+    fn stickless_ram_rounds_up_to_even_gb() {
+        for (gb_in, want) in [(15.3, 16.0), (31.3, 32.0), (7.8, 8.0), (19.3, 20.0), (16.0, 16.0)] {
+            let mut s = stickless(0.0);
+            s.ram.total_gb = gb_in;
+            assert_eq!(installed_ram(&s), want, "{gb_in}");
+            assert_eq!(solder(&s), Solder::Unknown);
+        }
+    }
+
+    #[test]
+    fn stickless_16gb_programming_is_good() {
+        let a = analyze(&stickless(16_017_000.0));
+        let p = uc(&a, "Programming (CS student, web)");
+        assert_eq!(p.now, Mark::Good, "{}", p.reason);
+        assert!(a.use_cases.iter().all(|u| !u.reason.contains("15.3")));
+        assert!(page_text(page(&a, "RAM")).contains("Estimate"));
+    }
+
+    #[test]
+    fn stickless_never_suggests_ram_upgrade() {
+        let mut s = stickless(8_000_000.0);
+        s.system.chassis_types = vec![3]; // desktop: GPU path too
+        for s in [s.clone(), stickless(8_000_000.0)] {
+            let a = analyze(&s);
+            assert!(a.use_cases.iter().all(|u| !u.reason.contains("upgrade RAM")), "{:?}", a.use_cases.iter().map(|u| &u.reason).collect::<Vec<_>>());
+            assert!(a.findings.iter().all(|f| !f.action.contains("RAM") || f.part != "RAM"));
+        }
+        // RAM-only shortfall: after == now
+        let a = analyze(&stickless(8_000_000.0));
+        let p = uc(&a, "Android app development");
+        assert_eq!(p.after, p.now);
+    }
+
+    #[test]
+    fn dmidecode_hint_only_with_dmi_and_not_vm() {
+        let mut s = linux_hp();
+        s.ram.sticks.clear();
+        assert!(page_text(page(&analyze(&s), "RAM")).contains("sudo dmidecode"));
+        let mut v = s.clone();
+        v.system.is_virtual = Some(true);
+        assert!(!page_text(page(&analyze(&v), "RAM")).contains("dmidecode"));
+        let mut n = s;
+        (n.system.manufacturer, n.system.model, n.system.bios_version, n.system.bios_date, n.system.sku) = Default::default();
+        assert!(!page_text(page(&analyze(&n), "RAM")).contains("dmidecode"));
+    }
+
+    #[test]
+    fn gpu_blank_driver_date_is_dash_and_fallback_name_is_class_unknown() {
+        let mut s = linux_hp();
+        s.gpus = vec![Gpu { name: "AMD GPU [1002:744c]".into(), ..Default::default() }];
+        let t = page_text(page(&analyze(&s), "GPU"));
+        assert!(t.contains("class unknown"), "{t}");
+        assert!(t.ends_with("\"-\"]])]") || t.contains("\"-\"]"), "{t}");
+    }
+
+    #[test]
+    fn vram_within_quarter_gb_meets_requirement() {
+        let c = Caps { ram: 32.0, vram: Some(3.8), tier: Some(3), cuda: true, cores: Some(8), dgpu: true, low_profile: false };
+        let r = Req { ram_gb: 8.0, vram_gb: 4.0, gpu_tier: 1, cuda: false, cores: 4, or_ram_gb: None };
+        assert!(shortfalls(&c, &r).is_empty(), "{:?}", shortfalls(&c, &r));
+        let c2 = Caps { vram: Some(3.7), ..c };
+        assert!(!shortfalls(&c2, &r).is_empty());
     }
 }

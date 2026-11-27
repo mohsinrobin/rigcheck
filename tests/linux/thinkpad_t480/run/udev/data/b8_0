@@ -1,0 +1,4 @@
+S:disk/by-id/ata-x
+E:ID_BUS=ata
+E:ID_MODEL=Micron_1100_MTFDDAV256TBN
+E:ID_TYPE=disk

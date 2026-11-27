@@ -70,24 +70,75 @@ fn gpu_name(ven: &str, dev: &str, text: Option<String>) -> String {
         let v = if prefix.is_empty() { "Unknown " } else { prefix };
         return format!("{v}GPU [{ven}:{dev}]");
     };
+    // AMD codename-only entries ("Phoenix1") carry no marketing name: map them to the Windows one.
+    if ven == "1002" && !t.contains('[') {
+        let l = t.trim().to_lowercase();
+        if let Some((_, n)) = AMD_CODENAMES.iter().find(|(k, _)| l.starts_with(k)) {
+            return n.to_string();
+        }
+    }
     // "TU117M [GeForce GTX 1650 Mobile / Max-Q]" -> bracket content
     let inner = match (t.find('['), t.rfind(']')) {
         (Some(a), Some(b)) if a < b => t[a + 1..b].trim().to_string(),
         _ => t,
     };
+    // pci.ids sometimes already names the vendor ("Intel Arc Graphics"): never "Intel(R) Intel ...".
+    if let Some(rest) = inner.strip_prefix("Intel ").filter(|_| ven == "8086") {
+        return format!("Intel(R) {}", rest.replacen("Arc ", "Arc(TM) ", 1));
+    }
+    let vendor = prefix.trim().to_lowercase();
+    if !vendor.is_empty() && inner.to_lowercase().starts_with(&vendor) {
+        return inner;
+    }
     let inner = if ven == "8086" { inner.replace("Iris ", "Iris(R) ") } else { inner };
     format!("{prefix}{inner}")
 }
 
-fn nvidia_smi_vram() -> Vec<(String, f64)> {
-    let Ok(o) = std::process::Command::new("nvidia-smi")
-        .args(["--query-gpu=pci.bus_id,memory.total", "--format=csv,noheader,nounits"])
-        .output()
-    else {
-        return vec![];
-    };
-    String::from_utf8_lossy(&o.stdout)
-        .lines()
+/// pci.ids codename -> Windows-like name (specific first; Hawk Point shares Phoenix ids).
+const AMD_CODENAMES: [(&str, &str); 14] = [
+    ("phoenix1", "AMD Radeon 780M Graphics"),
+    ("phoenix2", "AMD Radeon 740M Graphics"),
+    ("hawk point", "AMD Radeon 780M Graphics"),
+    ("rembrandt", "AMD Radeon 680M"),
+    ("raphael", "AMD Radeon(TM) Graphics"),
+    ("granite ridge", "AMD Radeon(TM) Graphics"),
+    ("barcelo", "AMD Radeon Vega Graphics"),
+    ("cezanne", "AMD Radeon Vega Graphics"),
+    ("lucienne", "AMD Radeon Vega Graphics"),
+    ("renoir", "AMD Radeon Vega Graphics"),
+    ("mendocino", "AMD Radeon 610M"),
+    ("strix halo", "AMD Radeon 8060S Graphics"),
+    ("strix", "AMD Radeon 890M Graphics"),
+    ("krackan", "AMD Radeon 860M Graphics"),
+];
+
+/// Run `c`, return its stdout; None if it can't start, fails, or is still running after `limit` (then it is killed).
+fn run_limited(mut c: std::process::Command, limit: std::time::Duration) -> Option<String> {
+    use std::io::Read;
+    let mut child = c.stdout(std::process::Stdio::piped()).stderr(std::process::Stdio::null()).spawn().ok()?;
+    let start = std::time::Instant::now();
+    loop {
+        match child.try_wait() {
+            Ok(Some(st)) if st.success() => break,
+            Ok(Some(_)) | Err(_) => return None,
+            Ok(None) if start.elapsed() >= limit => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return None;
+            }
+            Ok(None) => std::thread::sleep(std::time::Duration::from_millis(20)),
+        }
+    }
+    let mut out = String::new();
+    child.stdout.take()?.read_to_string(&mut out).ok()?;
+    Some(out)
+}
+
+fn nvidia_smi_vram() ->Vec<(String, f64)> {
+    let mut c = std::process::Command::new("nvidia-smi");
+    c.args(["--query-gpu=pci.bus_id,memory.total", "--format=csv,noheader,nounits"]);
+    let Some(out) = run_limited(c, std::time::Duration::from_secs(5)) else { return vec![] };
+    out.lines()
         .filter_map(|l| {
             let (id, mib) = l.split_once(',')?;
             let bus = id.trim().to_lowercase();
@@ -142,6 +193,27 @@ fn gt_to_gen(s: &str) -> Option<u8> {
     })
 }
 
+/// "nvme0c0n1" is a multipath path node; the namespace itself is "nvme0n1".
+fn is_nvme_path_node(n: &str) -> bool {
+    let Some(r) = n.strip_prefix("nvme") else { return false };
+    let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
+    let Some((a, rest)) = r.split_once('c') else { return false };
+    let Some((c, d)) = rest.split_once('n') else { return false };
+    digits(a) && digits(c) && digits(d)
+}
+
+/// Full model from udev (`E:ID_MODEL=`): sysfs `device/model` is cut at 16 chars on SATA.
+fn udev_model(root: &Path, d: &Path) -> Option<String> {
+    let dev = rd(&d.join("dev"));
+    let (maj, min) = dev.split_once(':')?;
+    let dir = root.join("run/udev/data");
+    // fake trees use '_' for ':'
+    let t = std::fs::read_to_string(dir.join(format!("b{maj}:{min}"))).or_else(|_| std::fs::read_to_string(dir.join(format!("b{maj}_{min}")))).ok()?;
+    let m = t.lines().find_map(|l| l.strip_prefix("E:ID_MODEL="))?.replace('_', " ");
+    let m = m.trim();
+    (!m.is_empty()).then(|| m.to_string())
+}
+
 pub fn disks(root: &Path) -> Vec<Disk> {
     let mut out = vec![];
     for d in subdirs(&root.join("sys/block")) {
@@ -155,14 +227,21 @@ pub fn disks(root: &Path) -> Vec<Disk> {
             continue;
         }
         let nvme = n.starts_with("nvme");
-        let (model, fw) = (rd(&d.join("device/model")), rd(&d.join(if nvme { "device/firmware_rev" } else { "device/rev" })));
+        if is_nvme_path_node(&n) {
+            continue;
+        }
+        let model = if nvme { rd(&d.join("device/model")) } else { udev_model(root, &d).unwrap_or_else(|| rd(&d.join("device/model"))) };
+        let fw = rd(&d.join(if nvme { "device/firmware_rev" } else { "device/rev" }));
+        // Virtual / RAID volumes claim rotational=1 whatever is behind them.
+        let ml = model.to_lowercase();
+        let virt = n.starts_with("vd") || n.starts_with("xvd") || ["virtual", "logical volume", "perc", "smart array"].iter().any(|k| ml.contains(k));
         let pci = d.join("device/device");
         out.push(Disk {
             model: if model.is_empty() { n.clone() } else { model },
             size_gb: (sectors * 512.0 / (1u64 << 30) as f64).round(),
             bus: if nvme { "NVMe" } else if n.starts_with("sd") && link.contains("/ata") { "SATA" } else { "Unspecified" }.into(),
             firmware: fw,
-            media: match rd(&d.join("queue/rotational")).as_str() { "1" => "HDD", "0" => "SSD", _ => "Unspecified" }.into(),
+            media: match (virt, rd(&d.join("queue/rotational")).as_str()) { (true, _) => "Unspecified", (_, "1") => "HDD", (_, "0") => "SSD", _ => "Unspecified" }.into(),
             pcie_gen: if nvme { gt_to_gen(&rd(&pci.join("current_link_speed"))) } else { None },
             pcie_lanes: if nvme { rd(&pci.join("current_link_width")).parse().ok() } else { None },
         });
@@ -177,16 +256,19 @@ fn parse_edid(b: &[u8]) -> Option<(String, u32, u32, u32)> {
     if b.len() < 128 || b[..8] != [0, 255, 255, 255, 255, 255, 255, 0] {
         return None;
     }
-    let name = (0..4)
-        .map(|i| &b[54 + 18 * i..72 + 18 * i])
+    let blocks = || (0..4).map(|i| &b[54 + 18 * i..72 + 18 * i]);
+    let name = blocks()
         .find(|d| d[..3] == [0, 0, 0] && d[3] == 0xFC)
-        .map(|d| String::from_utf8_lossy(&d[5..18]).split('\n').next().unwrap_or("").trim().to_string())
+        .map(|d| String::from_utf8_lossy(&d[5..18]).split('\n').next().unwrap_or("").trim_matches(|c: char| c == '\0' || c.is_whitespace()).to_string())
         .unwrap_or_default();
-    let d = &b[54..72];
+    // The first block may be a descriptor (pixel clock 0): take the first real timing.
+    let d = blocks().find(|d| d[0] != 0 || d[1] != 0).unwrap_or(&b[54..72]);
     let clk = u32::from(u16::from_le_bytes([d[0], d[1]])) * 10_000;
     let (ha, hb) = (u32::from(d[2]) | u32::from(d[4] & 0xF0) << 4, u32::from(d[3]) | u32::from(d[4] & 0x0F) << 8);
     let (va, vb) = (u32::from(d[5]) | u32::from(d[7] & 0xF0) << 4, u32::from(d[6]) | u32::from(d[7] & 0x0F) << 8);
     let total = (ha + hb) * (va + vb);
+    // Interlaced (byte 17 bit 7): the EDID lists the lines of one field.
+    let va = if d[17] & 0x80 != 0 { va * 2 } else { va };
     // ponytail: only the first detailed timing; no CTA/DisplayID extension blocks.
     Some((name, ha, va, if clk == 0 || total == 0 { 0 } else { (f64::from(clk) / f64::from(total)).round() as u32 }))
 }
@@ -199,12 +281,16 @@ pub fn displays(root: &Path) -> Vec<Display> {
             continue;
         }
         let edid = std::fs::read(d.join("edid")).ok().and_then(|b| parse_edid(&b));
-        let (name, w, h, hz) = edid.unwrap_or_else(|| {
+        let (name, mut w, mut h, hz) = edid.unwrap_or_default();
+        if w == 0 || h == 0 {
             let m = rd(&d.join("modes"));
             let (a, b) = m.lines().next().unwrap_or("").split_once('x').unwrap_or(("", ""));
             let b = b.split(|c: char| !c.is_ascii_digit()).next().unwrap_or("");
-            (String::new(), a.parse().unwrap_or(0), b.parse().unwrap_or(0), 0)
-        });
+            (w, h) = (a.parse().unwrap_or(0), b.parse().unwrap_or(0));
+        }
+        if w == 0 || h == 0 {
+            continue; // nothing usable: no "0 x 0" row
+        }
         let internal = ["eDP", "LVDS", "DSI"].iter().any(|p| conn.starts_with(p));
         let name = if !name.is_empty() { name } else if internal { "Built-in display".into() } else { conn };
         out.push(Display { name, width: w, height: h, hz, scale_pct: None });
@@ -258,7 +344,7 @@ mod tests {
             gp("Intel(R) UHD Graphics 620", 1, false, None),
             gp("NVIDIA GeForce MX150", 2, true, None),
         ]);
-        assert_eq!(dk("thinkpad_t480"), vec![dp("Micron_1100_MTFDDAV256TBN", 238.0, "SATA", "SSD", None, None)]);
+        assert_eq!(dk("thinkpad_t480"), vec![dp("Micron 1100 MTFDDAV256TBN", 238.0, "SATA", "SSD", None, None)]);
         let s = displays(&root("thinkpad_t480")); // no EDID: modes file
         assert_eq!((s[0].name.as_str(), s[0].width, s[0].height, s[0].hz), ("Built-in display", 1920, 1080, 0));
     }
@@ -332,5 +418,159 @@ mod tests {
         let mut b = vec![0u8; 128];
         b[..8].copy_from_slice(&[0, 255, 255, 255, 255, 255, 255, 0]);
         assert_eq!(parse_edid(&b), Some((String::new(), 0, 0, 0)));
+    }
+
+    // ---- helpers for mutated trees ----
+    fn tmp(tag: &str) -> PathBuf {
+        let p = std::env::temp_dir().join(format!("rigcheck_dev_{tag}_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&p);
+        std::fs::create_dir_all(&p).unwrap();
+        p
+    }
+    fn put(root: &Path, rel: &str, b: &[u8]) {
+        let p = root.join(rel);
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        std::fs::write(p, b).unwrap();
+    }
+    fn timing(clk10k: u16, ha: u32, hb: u32, va: u32, vb: u32, flags: u8) -> [u8; 18] {
+        let mut d = [0u8; 18];
+        d[..2].copy_from_slice(&clk10k.to_le_bytes());
+        (d[2], d[3], d[4]) = (ha as u8, hb as u8, ((ha >> 4) & 0xF0) as u8 | (hb >> 8) as u8);
+        (d[5], d[6], d[7]) = (va as u8, vb as u8, ((va >> 4) & 0xF0) as u8 | (vb >> 8) as u8);
+        d[17] = flags;
+        d
+    }
+    fn name_block(name: &[u8]) -> [u8; 18] {
+        let mut d = [0u8; 18];
+        d[3] = 0xFC;
+        d[5..5 + name.len()].copy_from_slice(name);
+        d
+    }
+    fn edid(blocks: [[u8; 18]; 4]) -> Vec<u8> {
+        let mut b = vec![0u8; 128];
+        b[..8].copy_from_slice(&[0, 255, 255, 255, 255, 255, 255, 0]);
+        for (i, d) in blocks.iter().enumerate() {
+            b[54 + 18 * i..72 + 18 * i].copy_from_slice(d);
+        }
+        b
+    }
+    fn screen(tag: &str, edid_bytes: &[u8], modes: &str) -> Vec<Display> {
+        let r = tmp(tag);
+        put(&r, "sys/class/drm/card0-HDMI-A-1/status", b"connected");
+        put(&r, "sys/class/drm/card0-HDMI-A-1/edid", edid_bytes);
+        put(&r, "sys/class/drm/card0-HDMI-A-1/modes", modes.as_bytes());
+        let d = displays(&r);
+        let _ = std::fs::remove_dir_all(&r);
+        d
+    }
+    const NONE: [u8; 18] = [0; 18];
+
+    #[test]
+    fn edid_empty_and_no_modes_skips_connector() {
+        assert!(screen("e1", &[], "").is_empty());
+    }
+
+    #[test]
+    fn edid_descriptor_first_block_still_finds_timing() {
+        let d = screen("e2", &edid([name_block(b"BenQ\n"), timing(14850, 1920, 280, 1080, 45, 0), NONE, NONE]), "");
+        assert_eq!((d[0].width, d[0].height, d[0].hz), (1920, 1080, 60));
+    }
+
+    #[test]
+    fn edid_zero_size_falls_back_to_modes() {
+        let d = screen("e3", &edid([name_block(b"BenQ\n"), NONE, NONE, NONE]), "2560x1440\n1920x1080");
+        assert_eq!((d[0].name.as_str(), d[0].width, d[0].height), ("BenQ", 2560, 1440));
+        // all zero, no modes -> skipped
+        assert!(screen("e3b", &edid([NONE; 4]), "").is_empty());
+    }
+
+    #[test]
+    fn edid_interlaced_doubles_height_and_name_is_cleaned() {
+        let d = screen("e4", &edid([timing(7425, 1920, 280, 540, 22, 0x80), name_block(b"AB\0\0\0\0\0\0\0\0\0\0\0"), NONE, NONE]), "");
+        assert_eq!((d[0].width, d[0].height, d[0].name.as_str()), (1920, 1080, "AB"));
+        let n = parse_edid(&edid([timing(14850, 1920, 280, 1080, 45, 0), name_block(b"  XY  \0\0\0\0\0\0\0"), NONE, NONE])).unwrap().0;
+        assert_eq!(n, "XY");
+    }
+
+    #[test]
+    fn codename_only_pci_ids_get_windows_names() {
+        for (txt, want) in [
+            ("Phoenix1", "AMD Radeon 780M Graphics"), ("Phoenix2", "AMD Radeon 740M Graphics"), ("Rembrandt", "AMD Radeon 680M"),
+            ("Raphael", "AMD Radeon(TM) Graphics"), ("Granite Ridge", "AMD Radeon(TM) Graphics"), ("Barcelo", "AMD Radeon Vega Graphics"),
+            ("Cezanne", "AMD Radeon Vega Graphics"), ("Lucienne", "AMD Radeon Vega Graphics"), ("Renoir", "AMD Radeon Vega Graphics"),
+            ("Mendocino", "AMD Radeon 610M"), ("Strix", "AMD Radeon 890M Graphics"),
+        ] {
+            assert_eq!(gpu_name("1002", "15bf", Some(txt.into())), want, "{txt}");
+        }
+        assert_eq!(classify_gpu(&gpu_name("1002", "15bf", Some("Phoenix1".into()))).tier, classify_gpu("AMD Radeon 780M Graphics").tier);
+        assert_eq!(classify_gpu(&gpu_name("1002", "164e", Some("Raphael".into()))).tier, 1);
+        // unknown codename keeps the old behaviour
+        assert_eq!(gpu_name("1002", "1", Some("Zzz".into())), "AMD Zzz");
+    }
+
+    #[test]
+    fn intel_names_never_double() {
+        let n = gpu_name("8086", "7d55", Some("Meteor Lake-P [Intel Arc Graphics]".into()));
+        assert!(!n.contains("Intel(R) Intel"), "{n}");
+        assert!(n.starts_with("Intel"), "{n}");
+        assert_eq!(classify_gpu(&n).tier, 2);
+        assert_eq!(gpu_name("8086", "9a49", Some("TigerLake-LP GT2 [Iris Xe Graphics]".into())), "Intel(R) Iris(R) Xe Graphics");
+    }
+
+    fn sata_root(tag: &str, udev: Option<&str>) -> PathBuf {
+        let r = tmp(tag);
+        put(&r, "sys/block/sda/size", b"1953525168");
+        put(&r, "sys/block/sda/removable", b"0");
+        put(&r, "sys/block/sda/queue/rotational", b"0");
+        put(&r, "sys/block/sda/dev", b"8:0\n");
+        put(&r, "sys/block/sda/device/model", b"Samsung SSD 870 \n");
+        put(&r, "sys/block/sda.link", b"../devices/pci0000:00/0000:00:17.0/ata1/host0/target0:0:0/0:0:0:0/block/sda");
+        if let Some(u) = udev {
+            put(&r, "run/udev/data/b8_0", u.as_bytes());
+        }
+        r
+    }
+
+    #[test]
+    fn sata_model_comes_from_udev_else_device_model() {
+        let r = sata_root("m1", Some("S:disk/by-id/x\nE:ID_BUS=ata\nE:ID_MODEL=Samsung_SSD_870_EVO_1TB\nE:ID_REVISION=SVT02B6Q\n"));
+        assert_eq!(disks(&r)[0].model, "Samsung SSD 870 EVO 1TB");
+        let r2 = sata_root("m2", None);
+        assert_eq!(disks(&r2)[0].model, "Samsung SSD 870");
+        let _ = (std::fs::remove_dir_all(r), std::fs::remove_dir_all(r2));
+    }
+
+    #[test]
+    fn nvme_multipath_nodes_and_virtual_disks() {
+        let r = tmp("mp");
+        for n in ["nvme0n1", "nvme0c0n1", "vda", "sda"] {
+            put(&r, &format!("sys/block/{n}/size"), b"1000000");
+            put(&r, &format!("sys/block/{n}/queue/rotational"), b"1");
+            put(&r, &format!("sys/block/{n}/removable"), b"0");
+        }
+        put(&r, "sys/block/sda/device/model", b"LOGICAL VOLUME");
+        let d = disks(&r);
+        let names: Vec<&str> = d.iter().map(|x| x.model.as_str()).collect();
+        assert!(!names.contains(&"nvme0c0n1"), "{names:?}");
+        assert_eq!(d.len(), 3);
+        assert!(d.iter().filter(|x| x.model != "nvme0n1").all(|x| x.media == "Unspecified"), "{:?}", d.iter().map(|x| (&x.model, &x.media)).collect::<Vec<_>>());
+        assert_eq!(d.iter().find(|x| x.model == "nvme0n1").unwrap().media, "HDD");
+        let _ = std::fs::remove_dir_all(r);
+    }
+
+    #[test]
+    fn nvidia_smi_is_killed_after_the_limit() {
+        use std::time::{Duration, Instant};
+        #[cfg(windows)]
+        let mut c = std::process::Command::new("ping");
+        #[cfg(windows)]
+        c.args(["-n", "8", "127.0.0.1"]);
+        #[cfg(not(windows))]
+        let mut c = std::process::Command::new("sleep");
+        #[cfg(not(windows))]
+        c.arg("8");
+        let t = Instant::now();
+        assert!(run_limited(c, Duration::from_millis(300)).is_none());
+        assert!(t.elapsed() < Duration::from_secs(4));
     }
 }

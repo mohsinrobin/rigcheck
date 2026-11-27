@@ -940,7 +940,23 @@ fn yes_no(v: Option<bool>, yes: &str, no: &str) -> String {
     v.map_or("not available".into(), |b| if b { yes.into() } else { no.into() })
 }
 
-fn overview(s: &Spec, f: &[Finding]) -> Page {
+/// One Overview status line: counts by severity of one kind, coloured by the worst one.
+fn status_line(name: &str, checked: bool, f: &[Finding], hint: &str) -> Block {
+    if !checked {
+        return Block::Note(Severity::Info, format!("{name}: Not checked — {hint}"));
+    }
+    let n = |v| f.iter().filter(|x| x.severity == v).count();
+    let parts: Vec<String> = [(Severity::High, "High"), (Severity::Medium, "Medium"), (Severity::Low, "Low")]
+        .iter().filter(|(v, _)| n(*v) > 0).map(|(v, l)| format!("{} {l}", n(*v))).collect();
+    let worst = f.iter().map(|x| x.severity).min().unwrap_or(Severity::Info);
+    if parts.is_empty() {
+        Block::Note(Severity::Info, format!("{name}: No problems found"))
+    } else {
+        Block::Note(worst, format!("{name}: {} — {hint}", parts.join(" · ")))
+    }
+}
+
+fn overview(s: &Spec, f: &[Finding], sec: &[Finding], spd: &[Finding]) -> Page {
     let sy = &s.system;
     let ram = match solder(s) {
         Solder::All => format!("{} installed (soldered)", gb(installed_ram(s))),
@@ -968,6 +984,13 @@ fn overview(s: &Spec, f: &[Finding]) -> Page {
     if is_vm(s) {
         b.insert(0, Block::Note(Severity::Info, "Running inside a virtual machine / WSL: the hardware below is what the VM sees, not the real PC".into()));
     }
+    let mut st = vec![
+        status_line("Hardware", true, f, "see the CPU, RAM, Storage and Upgrade plan pages"),
+        status_line("Security", s.security.checked, sec, "open the Security page"),
+        status_line("Speed", s.speed.checked, spd, "open the Speed page"),
+    ];
+    st.extend(s.scan_errors.iter().map(|e| Block::Note(Severity::Medium, e.clone())));
+    b.splice(0..0, st);
     let top: Vec<&Finding> = f.iter().filter(|x| x.severity <= Severity::Medium).take(3).collect();
     if top.is_empty() && !is_vm(s) {
         b.push(Block::Note(Severity::Info, "No problems found.".into()));
@@ -1201,7 +1224,7 @@ pub fn analyze(s: &Spec) -> Analysis {
     let security_page = crate::security::page(s, &sec);
     let speed_page = crate::speed::page(s, &spd, &findings);
     let pages = vec![
-        overview(s, &findings),
+        overview(s, &findings, &sec, &spd),
         security_page,
         speed_page,
         cpu_page(s, &findings),
@@ -1233,6 +1256,25 @@ mod tests {
 
     fn page_text(p: &Page) -> String {
         format!("{:?}", p.blocks)
+    }
+
+    #[test]
+    fn overview_status_lines() {
+        let mut s = hp();
+        s.security.checked = false;
+        s.speed.checked = true;
+        s.scan_errors.push("Security scan: timed out after 60 s".into());
+        let mk = |sev| { let mut f = ram_findings(&hp()).remove(0); f.severity = sev; f };
+        let sec = vec![mk(Severity::High), mk(Severity::Medium), mk(Severity::Medium)];
+        let t = page_text(&overview(&s, &[], &sec, &[]));
+        assert!(t.contains("Hardware: No problems found"));
+        assert!(t.contains("Security: Not checked"));
+        assert!(t.contains("Speed: No problems found"));
+        assert!(t.contains("Security scan: timed out after 60 s"));
+        s.security.checked = true;
+        let t = page_text(&overview(&s, &[], &sec, &[]));
+        assert!(t.contains("Security: 1 High · 2 Medium"), "{t}");
+        assert!(t.contains("Note(High, \"Security:"));
     }
 
     #[test]

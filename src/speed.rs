@@ -8,8 +8,9 @@ pub fn findings(_s: &Spec) -> Vec<Finding> {
     vec![]
 }
 
-/// The "Speed" page: summary line, findings grouped by area, then passed checks.
-pub fn page(s: &Spec, f: &[Finding]) -> Page {
+/// The "Speed" page: summary line, findings grouped by area, hardware causes (from `hw`, the
+/// hardware findings: flex-mode RAM, HDD, TRIM…), then passed checks.
+pub fn page(s: &Spec, f: &[Finding], _hw: &[Finding]) -> Page {
     if !s.speed.checked {
         return Page { title: "Speed", warn: false, blocks: vec![Block::Note(Severity::Info, "Not checked on this system yet.".into())] };
     }

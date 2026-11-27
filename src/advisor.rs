@@ -1199,7 +1199,7 @@ pub fn analyze(s: &Spec) -> Analysis {
     let sec = crate::security::findings(s);
     let spd = crate::speed::findings(s);
     let security_page = crate::security::page(s, &sec);
-    let speed_page = crate::speed::page(s, &spd);
+    let speed_page = crate::speed::page(s, &spd, &findings);
     let pages = vec![
         overview(s, &findings),
         security_page,

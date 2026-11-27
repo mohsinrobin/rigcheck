@@ -130,12 +130,19 @@ fn cards(a: &Analysis, s: &Spec) -> String {
     o
 }
 
+/// What sharing the report reveals; also the tooltip of the raw-data checkbox.
+pub const RAW_NOTE: &str = "The report always lists findings (which can name accounts, programs and open ports). Raw scan data adds the full machine scan.";
+
 pub fn report_html(a: &Analysis, s: &Spec, raw_json: &str, scanned_at: &str) -> String {
     let name = esc(&machine_name(s));
     let mut o = format!(
         "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>RigCheck report - {name}</title><style>{CSS}</style></head><body><div class=\"wrap\"><h1>RigCheck report</h1><p class=\"sub\">{name} · scanned {}</p>",
         esc(scanned_at)
     );
+    // Findings name accounts, programs and open ports, with or without the raw scan.
+    if a.findings.iter().any(|f| f.kind == Kind::Security) {
+        o += &note(Severity::Medium, "Contains security findings — share carefully");
+    }
     o += &cards(a, s);
     for p in &a.pages {
         o += &format!("<section><h2>{}</h2>", esc(p.title));
@@ -172,7 +179,7 @@ pub fn report_html(a: &Analysis, s: &Spec, raw_json: &str, scanned_at: &str) -> 
     if raw_json.is_empty() {
         o += "<p class=\"sub\">Raw scan data not included</p>";
     } else {
-        o += &format!("<details><summary>Raw scan data</summary><p class=\"note medium\">Contains open ports, installed software and account names — share carefully</p><pre>{}</pre></details>", esc(raw_json));
+        o += &format!("<details><summary>Raw scan data</summary><p class=\"note medium\">{RAW_NOTE}</p><pre>{}</pre></details>", esc(raw_json));
     }
     o += "</div></body></html>";
     o
@@ -246,13 +253,26 @@ mod tests {
     }
 
     #[test]
+    fn security_findings_get_a_share_carefully_line() {
+        let mut s = parse(RAW).unwrap();
+        assert!(!html_for(&s).contains("Contains security findings"));
+        s.security.checked = true;
+        s.security.defender_realtime = Some(false);
+        let h = html_for(&s);
+        let (head, rest) = h.split_once("Contains security findings — share carefully").expect("line present");
+        assert!(head.contains("scanned") && !head.contains("<section>"), "under the header, before the cards");
+        assert!(rest.contains("<div class=\"cards\">"));
+    }
+
+    #[test]
     fn raw_opt_in_and_cards() {
         let s = parse(RAW).unwrap();
         let a = analyze(&s);
         let off = report_html(&a, &s, "", "x");
         assert!(!off.contains("<details>") && off.contains("Raw scan data not included"));
         let on = html_for(&s);
-        assert!(on.contains("share carefully") && !on.contains("not included"));
+        assert!(on.contains("Raw scan data adds the full machine scan.") && !on.contains("not included"));
+        assert!(on.contains("The report always lists findings (which can name accounts, programs and open ports)."));
         assert!(on.contains("<b>Security</b>") && on.contains("<b>Speed</b>"));
         let mut s2 = s.clone();
         s2.security.checked = false;

@@ -79,11 +79,23 @@ fn render(ui: &mut egui::Ui, blocks: &[Block]) {
                 }
                 let btn = egui::Button::new(RichText::new(format!("⚙ {label}")).strong()).fill(ui.visuals().widgets.hovered.weak_bg_fill);
                 if ui.add(btn).on_hover_text("Opens Windows settings — RigCheck doesn't change anything").clicked() {
-                    let _ = std::process::Command::new(if cfg!(windows) { "explorer" } else { "xdg-open" }).arg(uri).spawn();
+                    open_uri(uri);
                 }
             }
         }
     }
+}
+
+/// Opens a settings page or MMC snap-in. `uri` is always a static string from our own rules, never scan data.
+/// Windows: `start` (via cmd) handles ms-settings:, windowsdefender: and services.msc alike; explorer cannot start services.msc.
+fn open_uri(uri: &str) {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        let _ = std::process::Command::new("cmd").args(["/C", "start", ""]).arg(uri).creation_flags(0x0800_0000).spawn(); // no console flash
+    }
+    #[cfg(not(windows))]
+    let _ = std::process::Command::new("xdg-open").arg(uri).spawn();
 }
 
 impl App {
@@ -148,7 +160,7 @@ impl eframe::App for App {
                     self.save_report();
                 }
                 ui.checkbox(&mut self.include_raw, "Include raw scan data")
-                    .on_hover_text("Contains open ports, installed software and account names — share carefully");
+                    .on_hover_text(report::RAW_NOTE);
                 if scanning {
                     ui.spinner();
                     ui.label("Scanning…");

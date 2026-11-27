@@ -1,0 +1,18 @@
+{
+  "scanned_at": "2026-11-27 09:47",
+  "system": {"manufacturer": "ASUSTeK COMPUTER INC.", "model": "ROG Zephyrus G16 GA605WI_GA605WI", "sku": "GA605WI", "os": "Microsoft Windows 11 Home build 26100", "bios_version": "GA605WI.309", "bios_date": "2025-02-18", "secure_boot": true, "tpm_present": true, "chassis_types": [10]},
+  "cpu": {"name": "AMD Ryzen AI 9 HX 370 w/ Radeon 890M", "cores": 12, "threads": 24, "base_mhz": 2000, "max_mhz": null, "l2_kb": 12288, "l3_kb": 24576},
+  "ram": {"total_gb": 31.1, "free_gb": 19.8, "slots": 2, "smbios_max_gb": 32, "sticks": [
+    {"slot": "Controller0-ChannelA", "maker": "Samsung", "part": "K3KL9L90CM-MGCT", "size_gb": 16, "rated_mhz": 7500, "configured_mhz": 7500, "ddr": "LPDDR5X", "form": "Row of chips", "form_code": 10, "type_code": 35},
+    {"slot": "Controller1-ChannelA", "maker": "Samsung", "part": "K3KL9L90CM-MGCT", "size_gb": 16, "rated_mhz": 7500, "configured_mhz": 7500, "ddr": "LPDDR5X", "form": "Row of chips", "form_code": 10, "type_code": 35}
+  ]},
+  "gpus": [
+    {"name": "NVIDIA GeForce RTX 4070 Laptop GPU", "vram_gb": 8, "driver_version": "32.0.15.6636", "driver_date": "2025-01-30"},
+    {"name": "AMD Radeon(TM) 890M Graphics", "vram_gb": 0.5, "driver_version": "32.0.12011.1036", "driver_date": "2025-01-20"}
+  ],
+  "disks": [{"model": "WD PC SN560 SDDPNQE-1T00-1002", "size_gb": 953, "bus": "NVMe", "firmware": "102000WD", "media": "SSD", "pcie_gen": 4, "pcie_lanes": 4}],
+  "trim_enabled": true,
+  "battery": {"design_mwh": 90000, "full_mwh": 88700, "cycles": 17},
+  "displays": [{"name": "Built-in display", "width": 2560, "height": 1600, "hz": 240, "scale_pct": 200}],
+  "slots": [{"designation": "M.2 Slot 1", "usage": "in use", "kind": "M.2"}]
+}

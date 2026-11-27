@@ -1,0 +1,15 @@
+{
+  "scanned_at": "2026-11-27 09:50",
+  "system": {"manufacturer": "Beelink", "model": "SER7", "sku": "SER7-7840HS", "os": "Microsoft Windows 11 Pro build 26100", "bios_version": "SER7 F0V1.04", "bios_date": "2024-01-18", "secure_boot": true, "tpm_present": true, "chassis_types": [35]},
+  "cpu": {"name": "AMD Ryzen 7 7840HS w/ Radeon 780M Graphics", "cores": 8, "threads": 16, "base_mhz": 3800, "max_mhz": null, "l2_kb": 8192, "l3_kb": 16384},
+  "ram": {"total_gb": 31.2, "free_gb": 24.5, "slots": 2, "smbios_max_gb": 64, "sticks": [
+    {"slot": "DIMM 0", "maker": "Crucial Technology", "part": "CT16G56C46S5.M8G1", "size_gb": 16, "rated_mhz": 5600, "configured_mhz": 5600, "ddr": "DDR5", "form": "SODIMM", "form_code": 12, "type_code": 34},
+    {"slot": "DIMM 0", "maker": "Crucial Technology", "part": "CT16G56C46S5.M8G1", "size_gb": 16, "rated_mhz": 5600, "configured_mhz": 5600, "ddr": "DDR5", "form": "SODIMM", "form_code": 12, "type_code": 34}
+  ]},
+  "gpus": [{"name": "AMD Radeon(TM) 780M Graphics", "vram_gb": 2, "driver_version": "32.0.12011.1036", "driver_date": "2025-01-20"}],
+  "disks": [{"model": "CT1000P3PSSD8", "size_gb": 931, "bus": "NVMe", "firmware": "P9CR413", "media": "SSD", "pcie_gen": 4, "pcie_lanes": 4}],
+  "trim_enabled": true,
+  "battery": null,
+  "displays": [{"name": "LG ULTRAGEAR", "width": 2560, "height": 1440, "hz": 144, "scale_pct": 125}],
+  "slots": [{"designation": "M.2 2280", "usage": "in use", "kind": "M.2"}]
+}

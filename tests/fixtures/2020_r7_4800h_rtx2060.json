@@ -1,0 +1,18 @@
+{
+  "scanned_at": "2026-11-27 09:42",
+  "system": {"manufacturer": "ASUSTeK COMPUTER INC.", "model": "TUF Gaming FA506IV_FA506IV", "sku": "", "os": "Microsoft Windows 11 Home build 26100", "bios_version": "FA506IV.328", "bios_date": "2022-02-10", "secure_boot": true, "tpm_present": true, "chassis_types": [10]},
+  "cpu": {"name": "AMD Ryzen 7 4800H with Radeon Graphics", "cores": 8, "threads": 16, "base_mhz": 2900, "max_mhz": null, "l2_kb": 4096, "l3_kb": 8192},
+  "ram": {"total_gb": 15.9, "free_gb": 9.6, "slots": 2, "smbios_max_gb": 64, "sticks": [
+    {"slot": "DIMM 0", "maker": "Samsung", "part": "M471A1K43DB1-CWE", "size_gb": 8, "rated_mhz": 3200, "configured_mhz": 3200, "ddr": "DDR4", "form": "SODIMM", "form_code": 12, "type_code": 26},
+    {"slot": "DIMM 0", "maker": "Samsung", "part": "M471A1K43DB1-CWE", "size_gb": 8, "rated_mhz": 3200, "configured_mhz": 3200, "ddr": "DDR4", "form": "SODIMM", "form_code": 12, "type_code": 26}
+  ]},
+  "gpus": [
+    {"name": "NVIDIA GeForce RTX 2060", "vram_gb": 6, "driver_version": "32.0.15.6094", "driver_date": "2024-09-05"},
+    {"name": "AMD Radeon(TM) Graphics", "vram_gb": 0.5, "driver_version": "31.0.21924.61", "driver_date": "2024-01-17"}
+  ],
+  "disks": [{"model": "WDC PC SN730 SDBPNTY-512G-1101", "size_gb": 477, "bus": "NVMe", "firmware": "11170101", "media": "SSD", "pcie_gen": 3, "pcie_lanes": 4}],
+  "trim_enabled": true,
+  "battery": {"design_mwh": 90000, "full_mwh": 84300, "cycles": 140},
+  "displays": [{"name": "Built-in display", "width": 1920, "height": 1080, "hz": 144, "scale_pct": 100}],
+  "slots": [{"designation": "M2_1", "usage": "in use", "kind": "M.2"}]
+}

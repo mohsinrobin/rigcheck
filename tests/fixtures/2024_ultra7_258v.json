@@ -1,0 +1,14 @@
+{
+  "scanned_at": "2026-11-27 09:46",
+  "system": {"manufacturer": "Dell Inc.", "model": "XPS 13 9350", "sku": "0CC2", "os": "Microsoft Windows 11 Home build 26100", "bios_version": "2.4.0", "bios_date": "2025-01-14", "secure_boot": true, "tpm_present": true, "chassis_types": [31]},
+  "cpu": {"name": "Intel(R) Core(TM) Ultra 7 258V", "cores": 8, "threads": 8, "base_mhz": 2200, "max_mhz": null, "l2_kb": 14336, "l3_kb": 12288},
+  "ram": {"total_gb": 31.5, "free_gb": 22.0, "slots": null, "smbios_max_gb": null, "sticks": [
+    {"slot": "Controller0-ChannelA", "maker": "", "part": "", "size_gb": 32, "rated_mhz": 8533, "configured_mhz": 8533, "ddr": "", "form": "Unknown", "form_code": 0, "type_code": 0}
+  ]},
+  "gpus": [{"name": "Intel(R) Arc(TM) 140V GPU (16GB)", "vram_gb": 16, "driver_version": "32.0.101.6325", "driver_date": "2024-12-05"}],
+  "disks": [{"model": "SK hynix BC901 HFS512GEJ4X112N", "size_gb": 476, "bus": "NVMe", "firmware": "41002210", "media": "SSD", "pcie_gen": 4, "pcie_lanes": 4}],
+  "trim_enabled": true,
+  "battery": {"design_mwh": 55000, "full_mwh": 54100, "cycles": 23},
+  "displays": [{"name": "Built-in display", "width": 1920, "height": 1200, "hz": 120, "scale_pct": 150}],
+  "slots": []
+}

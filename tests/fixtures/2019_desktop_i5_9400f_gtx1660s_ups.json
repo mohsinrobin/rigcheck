@@ -1,0 +1,18 @@
+{
+  "scanned_at": "2026-11-27 09:48",
+  "system": {"manufacturer": "Gigabyte Technology Co., Ltd.", "model": "B365M DS3H", "sku": "Default string", "os": "Microsoft Windows 10 Pro build 19045", "bios_version": "F6", "bios_date": "2020-03-04", "secure_boot": false, "tpm_present": false, "chassis_types": [3]},
+  "cpu": {"name": "Intel(R) Core(TM) i5-9400F CPU @ 2.90GHz", "cores": 6, "threads": 6, "base_mhz": 2900, "max_mhz": 2900, "l2_kb": 1536, "l3_kb": 9216},
+  "ram": {"total_gb": 15.9, "free_gb": 9.1, "slots": 4, "smbios_max_gb": 64, "sticks": [
+    {"slot": "ChannelA-DIMM1", "maker": "Crucial Technology", "part": "CT8G4DFS8266.C8FE", "size_gb": 8, "rated_mhz": 2666, "configured_mhz": 2666, "ddr": "DDR4", "form": "DIMM", "form_code": 8, "type_code": 26},
+    {"slot": "ChannelB-DIMM1", "maker": "Crucial Technology", "part": "CT8G4DFS8266.C8FE", "size_gb": 8, "rated_mhz": 2666, "configured_mhz": 2666, "ddr": "DDR4", "form": "DIMM", "form_code": 8, "type_code": 26}
+  ]},
+  "gpus": [{"name": "NVIDIA GeForce GTX 1660 SUPER", "vram_gb": 6, "driver_version": "32.0.15.6094", "driver_date": "2024-09-05"}],
+  "disks": [
+    {"model": "Samsung SSD 860 EVO 500GB", "size_gb": 466, "bus": "SATA", "firmware": "RVT04B6Q", "media": "SSD", "pcie_gen": null, "pcie_lanes": null},
+    {"model": "ST1000DM010-2EP102", "size_gb": 932, "bus": "SATA", "firmware": "CC43", "media": "HDD", "pcie_gen": null, "pcie_lanes": null}
+  ],
+  "trim_enabled": true,
+  "battery": {"design_mwh": 7200, "full_mwh": 5400, "cycles": null},
+  "displays": [{"name": "DELL P2419H", "width": 1920, "height": 1080, "hz": 60, "scale_pct": 100}],
+  "slots": [{"designation": "M2M", "usage": "available", "kind": "M.2"}]
+}

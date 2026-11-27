@@ -1,0 +1,15 @@
+{
+  "scanned_at": "2026-11-27 09:45",
+  "system": {"manufacturer": "ASUSTeK COMPUTER INC.", "model": "Zenbook UX3405MA", "sku": "", "os": "Microsoft Windows 11 Home build 26100", "bios_version": "UX3405MA.304", "bios_date": "2024-06-20", "secure_boot": true, "tpm_present": true, "chassis_types": [10]},
+  "cpu": {"name": "Intel(R) Core(TM) Ultra 7 155H", "cores": 16, "threads": 22, "base_mhz": 3800, "max_mhz": null, "l2_kb": 18432, "l3_kb": 24576},
+  "ram": {"total_gb": 31.5, "free_gb": 20.3, "slots": 2, "smbios_max_gb": 32, "sticks": [
+    {"slot": "Controller0-ChannelA", "maker": "Samsung", "part": "K3KL9L90DM-MGCT", "size_gb": 16, "rated_mhz": 7467, "configured_mhz": 7467, "ddr": "LPDDR5", "form": "Row of chips", "form_code": 10, "type_code": 35},
+    {"slot": "Controller1-ChannelA", "maker": "Samsung", "part": "K3KL9L90DM-MGCT", "size_gb": 16, "rated_mhz": 7467, "configured_mhz": 7467, "ddr": "LPDDR5", "form": "Row of chips", "form_code": 10, "type_code": 35}
+  ]},
+  "gpus": [{"name": "Intel(R) Arc(TM) Graphics", "vram_gb": 0.1, "driver_version": "32.0.101.6078", "driver_date": "2024-09-12"}],
+  "disks": [{"model": "SAMSUNG MZVL21T0HCLR-00B00", "size_gb": 953, "bus": "NVMe", "firmware": "GXA7401Q", "media": "SSD", "pcie_gen": 4, "pcie_lanes": 4}],
+  "trim_enabled": true,
+  "battery": {"design_mwh": 75000, "full_mwh": 72400, "cycles": 41},
+  "displays": [{"name": "Built-in display", "width": 2880, "height": 1800, "hz": 120, "scale_pct": 200}],
+  "slots": [{"designation": "M.2 Slot 1", "usage": "in use", "kind": "M.2"}]
+}

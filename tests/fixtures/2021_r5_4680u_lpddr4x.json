@@ -1,0 +1,14 @@
+{
+  "scanned_at": "2026-11-27 09:43",
+  "system": {"manufacturer": "Microsoft Corporation", "model": "Surface Laptop 4", "sku": "Surface_Laptop_4_1952", "os": "Microsoft Windows 11 Home build 26100", "bios_version": "1.101.140", "bios_date": "2024-03-19", "secure_boot": true, "tpm_present": true, "chassis_types": [9]},
+  "cpu": {"name": "AMD Ryzen 5 4680U with Radeon Graphics", "cores": 6, "threads": 12, "base_mhz": 2100, "max_mhz": null, "l2_kb": 3072, "l3_kb": 8192},
+  "ram": {"total_gb": 7.4, "free_gb": 2.2, "slots": 1, "smbios_max_gb": 8, "sticks": [
+    {"slot": "Bottom-Slot 1(top)", "maker": "Samsung", "part": "K3UH6H60AM-MGCL", "size_gb": 8, "rated_mhz": 4267, "configured_mhz": 4267, "ddr": "LPDDR4", "form": "Row of chips", "form_code": 10, "type_code": 30}
+  ]},
+  "gpus": [{"name": "AMD Radeon(TM) Graphics", "vram_gb": 0.5, "driver_version": "31.0.21921.1000", "driver_date": "2023-08-30"}],
+  "disks": [{"model": "SAMSUNG MZVLQ256HBJD-00BL2", "size_gb": 238, "bus": "NVMe", "firmware": "FXM7201Q", "media": "SSD", "pcie_gen": 3, "pcie_lanes": 4}],
+  "trim_enabled": true,
+  "battery": {"design_mwh": 45900, "full_mwh": 43700, "cycles": 96},
+  "displays": [{"name": "Built-in display", "width": 2256, "height": 1504, "hz": 60, "scale_pct": 150}],
+  "slots": []
+}

@@ -1,0 +1,19 @@
+{
+  "scanned_at": "2026-11-27 09:40",
+  "system": {"manufacturer": "Acer", "model": "Aspire A515-51G", "sku": "Aspire A515-51G_1031", "os": "Microsoft Windows 10 Home build 19045", "bios_version": "V1.27", "bios_date": "2019-03-12", "secure_boot": true, "tpm_present": true, "chassis_types": [10]},
+  "cpu": {"name": "Intel(R) Core(TM) i5-8250U CPU @ 1.60GHz", "cores": 4, "threads": 8, "base_mhz": 1800, "max_mhz": 1800, "l2_kb": 1024, "l3_kb": 6144},
+  "ram": {"total_gb": 7.9, "free_gb": 3.1, "slots": 2, "smbios_max_gb": 32, "sticks": [
+    {"slot": "ChannelA-DIMM0", "maker": "Samsung", "part": "M471A1K43CB1-CRC", "size_gb": 8, "rated_mhz": 2400, "configured_mhz": 2400, "ddr": "DDR4", "form": "SODIMM", "form_code": 12, "type_code": 26}
+  ]},
+  "gpus": [
+    {"name": "NVIDIA GeForce MX150", "vram_gb": 2, "driver_version": "30.0.14.7212", "driver_date": "2022-11-02"},
+    {"name": "Intel(R) UHD Graphics 620", "vram_gb": 1, "driver_version": "31.0.101.2111", "driver_date": "2024-01-10"}
+  ],
+  "disks": [
+    {"model": "KINGSTON RBUSNS8180DS3256GJ", "size_gb": 238, "bus": "SATA", "firmware": "E8FM11.C", "media": "SSD", "pcie_gen": null, "pcie_lanes": null}
+  ],
+  "trim_enabled": true,
+  "battery": {"design_mwh": 48950, "full_mwh": 41800, "cycles": null},
+  "displays": [{"name": "Built-in display", "width": 1920, "height": 1080, "hz": 60, "scale_pct": 125}],
+  "slots": [{"designation": "M2", "usage": "in use", "kind": "M.2"}]
+}

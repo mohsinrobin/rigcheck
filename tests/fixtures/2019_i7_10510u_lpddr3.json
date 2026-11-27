@@ -1,0 +1,15 @@
+{
+  "scanned_at": "2026-11-27 09:41",
+  "system": {"manufacturer": "LENOVO", "model": "20QES0AD00", "sku": "LENOVO_MT_20QE_BU_Think_FM_ThinkPad X1 Carbon 7th", "os": "Microsoft Windows 11 Pro build 26100", "bios_version": "N2HET72W (1.50 )", "bios_date": "2023-06-14", "secure_boot": true, "tpm_present": true, "chassis_types": [10]},
+  "cpu": {"name": "Intel(R) Core(TM) i7-10510U CPU @ 1.80GHz", "cores": 4, "threads": 8, "base_mhz": 2304, "max_mhz": null, "l2_kb": 1024, "l3_kb": 8192},
+  "ram": {"total_gb": 15.8, "free_gb": 8.4, "slots": 2, "smbios_max_gb": 16, "sticks": [
+    {"slot": "ChannelA-DIMM0", "maker": "Samsung", "part": "K4E6E304EB-EGCG", "size_gb": 8, "rated_mhz": 2133, "configured_mhz": 2133, "ddr": "LPDDR3", "form": "Row of chips", "form_code": 10, "type_code": 29},
+    {"slot": "ChannelB-DIMM0", "maker": "Samsung", "part": "K4E6E304EB-EGCG", "size_gb": 8, "rated_mhz": 2133, "configured_mhz": 2133, "ddr": "LPDDR3", "form": "Row of chips", "form_code": 10, "type_code": 29}
+  ]},
+  "gpus": [{"name": "Intel(R) UHD Graphics", "vram_gb": 0.1, "driver_version": "31.0.101.2127", "driver_date": "2024-05-02"}],
+  "disks": [{"model": "SAMSUNG MZVLB512HBJQ-000L7", "size_gb": 477, "bus": "NVMe", "firmware": "5M2QEXF7", "media": "SSD", "pcie_gen": 3, "pcie_lanes": 4}],
+  "trim_enabled": true,
+  "battery": {"design_mwh": 51000, "full_mwh": 44800, "cycles": 212},
+  "displays": [{"name": "Built-in display", "width": 1920, "height": 1080, "hz": 60, "scale_pct": 150}],
+  "slots": [{"designation": "M.2 Slot 1", "usage": "in use", "kind": "M.2"}]
+}

@@ -1,0 +1,24 @@
+{
+  "scanned_at": "2026-11-27 09:44",
+  "system": {"manufacturer": "LENOVO", "model": "82RF", "sku": "LENOVO_MT_82RF_BU_idea_FM_Legion 5 16IAH7H", "os": "Microsoft Windows 11 Home build 26100", "bios_version": "LPCN43WW", "bios_date": "2023-11-02", "secure_boot": true, "tpm_present": true, "chassis_types": [10]},
+  "cpu": {"name": "12th Gen Intel(R) Core(TM) i7-12700H", "cores": 14, "threads": 20, "base_mhz": 2300, "max_mhz": null, "l2_kb": 11776, "l3_kb": 24576},
+  "ram": {"total_gb": 31.7, "free_gb": 17.9, "slots": 2, "smbios_max_gb": 64, "sticks": [
+    {"slot": "Controller0-ChannelA-DIMM0", "maker": "Samsung", "part": "M425R2GA3BB0-CQKOL", "size_gb": 16, "rated_mhz": 4800, "configured_mhz": 4800, "ddr": "DDR5", "form": "SODIMM", "form_code": 12, "type_code": 34},
+    {"slot": "Controller1-ChannelA-DIMM0", "maker": "Samsung", "part": "M425R2GA3BB0-CQKOL", "size_gb": 16, "rated_mhz": 4800, "configured_mhz": 4800, "ddr": "DDR5", "form": "SODIMM", "form_code": 12, "type_code": 34}
+  ]},
+  "gpus": [
+    {"name": "NVIDIA GeForce RTX 3060 Laptop GPU", "vram_gb": 6, "driver_version": "32.0.15.6094", "driver_date": "2024-09-05"},
+    {"name": "Intel(R) Iris(R) Xe Graphics", "vram_gb": 0.1, "driver_version": "31.0.101.5186", "driver_date": "2024-04-12"}
+  ],
+  "disks": [
+    {"model": "SAMSUNG MZVL21T0HCLR-00BL2", "size_gb": 953, "bus": "NVMe", "firmware": "GXA7801Q", "media": "SSD", "pcie_gen": 4, "pcie_lanes": 4},
+    {"model": "WDC PC SN810 SDCPNRY-1T00-1006", "size_gb": 953, "bus": "NVMe", "firmware": "61500012", "media": "SSD", "pcie_gen": 4, "pcie_lanes": 4}
+  ],
+  "trim_enabled": true,
+  "battery": {"design_mwh": 80000, "full_mwh": 76100, "cycles": 88},
+  "displays": [{"name": "Built-in display", "width": 2560, "height": 1600, "hz": 165, "scale_pct": 150}],
+  "slots": [
+    {"designation": "M.2 Slot 1", "usage": "in use", "kind": "M.2"},
+    {"designation": "M.2 Slot 2", "usage": "in use", "kind": "M.2"}
+  ]
+}

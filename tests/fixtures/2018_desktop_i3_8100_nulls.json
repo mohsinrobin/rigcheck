@@ -1,0 +1,14 @@
+{
+  "scanned_at": "2026-11-27 09:51",
+  "system": {"manufacturer": "Dell Inc.", "model": "OptiPlex 3060", "sku": "0C70", "os": "Microsoft Windows 10 Pro build 19045", "bios_version": "1.14.0", "bios_date": "2021-02-02", "secure_boot": null, "tpm_present": null, "chassis_types": [3]},
+  "cpu": {"name": "Intel(R) Core(TM) i3-8100 CPU @ 3.60GHz", "cores": null, "threads": null, "base_mhz": null, "max_mhz": null, "l2_kb": null, "l3_kb": null},
+  "ram": {"total_gb": 3.9, "free_gb": 1.2, "slots": 2, "smbios_max_gb": null, "sticks": [
+    {"slot": "DIMM1", "maker": "Hynix", "part": "HMA851U6CJR6N-VK", "size_gb": 4, "rated_mhz": 2666, "configured_mhz": 2400, "ddr": "DDR4", "form": "DIMM", "form_code": 8, "type_code": 26}
+  ]},
+  "gpus": [{"name": "Intel(R) UHD Graphics 630", "vram_gb": null, "driver_version": "", "driver_date": ""}],
+  "disks": [{"model": "ST500DM002-1BD142", "size_gb": 466, "bus": "SATA", "firmware": "KC48", "media": "HDD", "pcie_gen": null, "pcie_lanes": null}],
+  "trim_enabled": null,
+  "battery": null,
+  "displays": [],
+  "slots": []
+}

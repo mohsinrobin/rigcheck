@@ -1,0 +1,104 @@
+{
+    "scanned_at":  "2026-01-01 00:00",
+    "system":  {
+                   "manufacturer":  "HP",
+                   "model":  "HP Pavilion Gaming Laptop 15-ec2xxx",
+                   "sku":  "",
+                   "os":  "Microsoft Windows 11 Home",
+                   "bios_version":  "",
+                   "bios_date":  "",
+                   "secure_boot":  true,
+                   "tpm_present":  true,
+                   "chassis_types":  [
+                                         10
+                                     ]
+               },
+    "cpu":  {
+                "name":  "AMD Ryzen 5 5600H with Radeon Graphics",
+                "cores":  6,
+                "threads":  12,
+                "base_mhz":  3301,
+                "max_mhz":  null,
+                "l2_kb":  3072,
+                "l3_kb":  16384
+            },
+    "ram":  {
+                "total_gb":  19.3,
+                "free_gb":  6.2,
+                "slots":  2,
+                "smbios_max_gb":  32,
+                "sticks":  [
+                               {
+                                   "slot":  "P0 CHANNEL A Bottom - Slot 1 (left)",
+                                   "maker":  "Hynix",
+                                   "part":  "HMA851S6CJR6N-XN",
+                                   "size_gb":  4,
+                                   "rated_mhz":  3200,
+                                   "configured_mhz":  3200,
+                                   "ddr":  "DDR4",
+                                   "form":  "SODIMM",
+                                   "form_code":  12,
+                                   "type_code":  26
+                               },
+                               {
+                                   "slot":  "P0 CHANNEL B Bottom - Slot 2 (right)",
+                                   "maker":  "Unknown",
+                                   "part":  "CMSX16GX4M1A3200C22",
+                                   "size_gb":  16,
+                                   "rated_mhz":  3200,
+                                   "configured_mhz":  3200,
+                                   "ddr":  "DDR4",
+                                   "form":  "SODIMM",
+                                   "form_code":  12,
+                                   "type_code":  26
+                               }
+                           ]
+            },
+    "gpus":  [
+                 {
+                     "name":  "NVIDIA GeForce GTX 1650",
+                     "vram_gb":  4,
+                     "driver_version":  "32.0.16.1742",
+                     "driver_date":  "2026-09-30"
+                 },
+                 {
+                     "name":  "AMD Radeon(TM) Graphics",
+                     "vram_gb":  0.5,
+                     "driver_version":  "31.0.21925.1001",
+                     "driver_date":  "2026-05-20"
+                 }
+             ],
+    "disks":  [
+                  {
+                      "model":  "SAMSUNG MZVLQ512HALU-000H1",
+                      "size_gb":  477,
+                      "bus":  "NVMe",
+                      "firmware":  "HPS4NFXV",
+                      "media":  "SSD",
+                      "pcie_gen":  3,
+                      "pcie_lanes":  4
+                  }
+              ],
+    "trim_enabled":  true,
+    "battery":  {
+                    "design_mwh":  41268,
+                    "full_mwh":  41268,
+                    "cycles":  null
+                },
+    "displays":  [
+                     {
+                         "name":  "Built-in display",
+                         "width":  1920,
+                         "height":  1080,
+                         "hz":  60,
+                         "scale_pct":  100
+                     }
+                 ],
+    "slots":  [
+                  {
+                      "designation":  "J6B2",
+                      "usage":  "in use",
+                      "kind":  ""
+                  }
+              ]
+}

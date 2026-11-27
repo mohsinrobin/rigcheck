@@ -1,0 +1,99 @@
+{
+ "scanned_at": "2026-11-27 09:00",
+ "security": {
+  "checked": true,
+  "listening": [
+   {
+    "port": 135,
+    "address": "0.0.0.0",
+    "process": "svchost",
+    "protocol": "TCP"
+   },
+   {
+    "port": 445,
+    "address": "0.0.0.0",
+    "process": "System",
+    "protocol": "TCP"
+   },
+   {
+    "port": 11434,
+    "address": "127.0.0.1",
+    "process": "ollama",
+    "protocol": "TCP"
+   },
+   {
+    "port": 3000,
+    "address": "127.0.0.1",
+    "process": "node",
+    "protocol": "TCP"
+   }
+  ],
+  "firewall": [
+   {
+    "name": "Domain",
+    "enabled": true
+   },
+   {
+    "name": "Private",
+    "enabled": true
+   },
+   {
+    "name": "Public",
+    "enabled": true
+   }
+  ],
+  "av_products": [
+   "Windows Defender"
+  ],
+  "defender_realtime": true,
+  "defender_signature_age_days": 1,
+  "defender_tamper": true,
+  "bitlocker_system": "on",
+  "os_edition": "Professional",
+  "os_display_version": "25H2",
+  "os_build": 26200,
+  "last_update_days": 10,
+  "rdp_enabled": false,
+  "remote_assistance": false,
+  "uac_enabled": true,
+  "uac_level": 5,
+  "smb1_enabled": false,
+  "hvci": true,
+  "lsa_protection": true,
+  "powershell_v2": false,
+  "autorun_disabled": true,
+  "users": [
+   {
+    "name": "Administrator",
+    "enabled": false,
+    "admin": true,
+    "password_required": true,
+    "builtin": true
+   },
+   {
+    "name": "Guest",
+    "enabled": false,
+    "admin": false,
+    "password_required": false,
+    "builtin": true
+   },
+   {
+    "name": "office",
+    "enabled": true,
+    "admin": true,
+    "password_required": true,
+    "builtin": false
+   }
+  ],
+  "drivers": [
+   {
+    "device": "Intel Wi-Fi",
+    "class": "Net",
+    "provider": "Intel",
+    "version": "22.0",
+    "date": "2025-06-01"
+   }
+  ]
+ },
+ "software": {}
+}

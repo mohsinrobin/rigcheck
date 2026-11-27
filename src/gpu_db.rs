@@ -302,6 +302,21 @@ mod tests {
         assert_eq!(t("Some Future GPU"), (1, false, false));
     }
 
+    #[test]
+    fn pci_ids_style_names() {
+        // first model of a slash list wins; Mobile / Max-Q = laptop variant; Vega Series = iGPU tier 1
+        assert_eq!(t("NVIDIA GeForce GTX 1650 Mobile / Max-Q"), (2, true, true));
+        assert_eq!(t("NVIDIA GeForce RTX 3070 Mobile / Max-Q"), (3, true, true));
+        assert_eq!(t("NVIDIA GeForce RTX 3060 Lite Hash Rate"), (3, true, true));
+        assert_eq!(t("NVIDIA GeForce MX150"), (2, true, true));
+        assert_eq!(t("AMD Radeon RX 6600/6600 XT/6600M"), (3, false, true));
+        assert_eq!(t("AMD Radeon RX 6800M/6700M"), (3, false, true));
+        assert_eq!(t("AMD Radeon Vega Series / Radeon Vega Mobile Series"), (1, false, false));
+        assert_eq!(t("AMD Radeon 760M / 780M"), (2, false, false));
+        assert_eq!(t("Intel(R) UHD Graphics"), (1, false, false));
+        assert_eq!(t("Intel(R) Iris(R) Xe Graphics"), (1, false, false));
+    }
+
     fn known(name: &str) -> bool {
         classify_gpu(name).known
     }

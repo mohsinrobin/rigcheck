@@ -286,7 +286,6 @@ fn audit(s: &Spec) -> Audit {
         let on = |u: &&crate::spec::UserAccount| u.enabled;
         let admin_acc = x.users.iter().find(|u| u.builtin && u.admin && u.enabled);
         let guest = x.users.iter().find(|u| u.builtin && !u.admin && u.enabled && !matches!(u.name.as_str(), "DefaultAccount" | "WDAGUtilityAccount"));
-        let nopw: Vec<&str> = x.users.iter().filter(on).filter(|u| u.password_required == Some(false)).map(|u| u.name.as_str()).collect();
         let admins: Vec<&str> = x.users.iter().filter(on).filter(|u| u.admin).map(|u| u.name.as_str()).collect();
         let people: Vec<&str> = x.users.iter().filter(on).filter(|u| !u.builtin).map(|u| u.name.as_str()).collect();
         a.check("Accounts", "Built-in Administrator disabled", Some(admin_acc.is_some()), || {
@@ -297,10 +296,8 @@ fn audit(s: &Spec) -> Audit {
             fnd(High, "Accounts", format!("The Guest account is enabled ({})", guest.map(|u| u.name.as_str()).unwrap_or("")),
                 "A shared account without a password lets anyone use the PC.", "Disable it in an admin PowerShell: net user Guest /active:no (use its local name).", Some("ms-settings:otherusers"))
         });
-        a.check("Accounts", "All accounts require a password", Some(!nopw.is_empty()), || {
-            fnd(Medium, "Accounts", format!("Accounts that need no password: {}", nopw.join(", ")), "Anyone who reaches the sign-in screen, or the network, can get in.",
-                "Set a password or PIN: Settings > Accounts > Sign-in options.", Some("ms-settings:signinoptions"))
-        });
+        // ponytail: no "account without password" check: Windows sets PasswordRequired = false for
+        // Microsoft-account/PIN users too, so without admin we can't tell. Add back with a reliable source.
         a.check("Accounts", "Few administrator accounts", Some(admins.len() > 2), || {
             fnd(Low, "Accounts", format!("{} enabled administrator accounts: {}", admins.len(), admins.join(", ")), "Every admin account is another way to take over the PC.",
                 "Switch daily-use accounts to Standard: Settings > Accounts > Other users > Change account type.", Some("ms-settings:otherusers"))
@@ -391,6 +388,17 @@ mod tests {
 
     fn sev(s: &Spec, needle: &str) -> Option<Severity> {
         findings(s).iter().find(|f| f.title.contains(needle)).map(|f| f.severity)
+    }
+
+    /// Windows reports PasswordRequired = false for Microsoft-account and PIN users too, so the flag
+    /// can't tell us an account has no password (it flagged the owner's own account). Never claim it.
+    #[test]
+    fn password_required_flag_is_not_trusted() {
+        let mut s = spec("clean_office");
+        for u in &mut s.security.users {
+            u.password_required = Some(false);
+        }
+        assert!(sev(&s, "no password").is_none());
     }
 
     #[test]

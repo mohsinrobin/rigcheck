@@ -37,3 +37,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 To teach it a new part or machine, add a row to those tables. Tests use realistic machine scans in `tests/fixtures/`.
 
 Part numbers and table values are best-effort; check them before buying.
+
+## License
+
+[MIT](LICENSE)

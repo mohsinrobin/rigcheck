@@ -1,0 +1,33 @@
+{
+ "speed": {
+  "checked": true,
+  "power_plan": "Balanced",
+  "on_battery": null,
+  "volumes": [ { "letter": "C:", "label": "", "size_gb": 475.7, "free_gb": 290.0, "system": true } ],
+  "temp_mb": 2662.0,
+  "downloads_mb": 3000.0,
+  "ram_used_pct": 57.0,
+  "commit_used_gb": 13.3,
+  "commit_limit_gb": 16.0,
+  "top_memory": [ { "name": "msedge", "value": 1500.0 }, { "name": "explorer", "value": 300.0 } ],
+  "top_cpu": [ { "name": "msedge", "value": 6.0 } ],
+  "uptime_days": 3.0,
+  "sysmain_running": true,
+  "search_indexer_running": true
+ },
+ "software": {
+  "programs": [ { "name": "Microsoft Edge", "publisher": "Microsoft Corporation", "version": "130.0" } ],
+  "services": [
+   { "name": "Spooler", "display": "Print Spooler", "start_mode": "Auto", "state": "Running", "microsoft": true, "path": "C:\\Windows\\System32\\spoolsv.exe" },
+   { "name": "RtkAudioUniversalService", "display": "Realtek Audio Universal Service", "start_mode": "Auto", "state": "Running", "microsoft": false, "path": "C:\\Windows\\System32\\DriverStore\\FileRepository\\rtkaudio\\RtkAudUService64.exe" }
+  ],
+  "startup": [
+   { "name": "SecurityHealth", "command": "C:\\Windows\\system32\\SecurityHealthSystray.exe", "location": "HKLM Run", "enabled": true },
+   { "name": "OneDrive", "command": "\"C:\\Users\\owner\\AppData\\Local\\Microsoft\\OneDrive\\OneDrive.exe\" /background", "location": "HKCU Run", "enabled": true },
+   { "name": "RtkAudUService", "command": "C:\\Windows\\System32\\RtkAudUService64.exe -background", "location": "HKLM Run", "enabled": true },
+   { "name": "Intel Graphics", "command": "C:\\Windows\\System32\\igfxpers.exe", "location": "HKLM Run", "enabled": true },
+   { "name": "MicrosoftEdgeAutoLaunch", "command": "\"C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe\" --no-startup-window", "location": "HKCU Run", "enabled": true },
+   { "name": "Widgets", "command": "C:\\Windows\\System32\\widgets.exe", "location": "HKCU Run", "enabled": true }
+  ]
+ }
+}

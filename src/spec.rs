@@ -47,6 +47,8 @@ pub struct System {
     pub is_virtual: Option<bool>,
     #[serde(deserialize_with = "nz")]
     pub chassis_types: Vec<u32>,
+    /// Running inside a VM or WSL.
+    pub is_virtual: Option<bool>,
 }
 
 #[derive(Deserialize, Serialize, Clone, Debug, Default)]

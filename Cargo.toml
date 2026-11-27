@@ -6,9 +6,15 @@ license = "MIT"
 
 [dependencies]
 eframe = "0.37.0"
-rfd = "0.18.0"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
+
+[target.'cfg(windows)'.dependencies]
+rfd = "0.18.0"
+
+# Linux: XDG desktop portal dialog (pollster blocks on it, no async runtime, no GTK dev packages).
+[target.'cfg(not(windows))'.dependencies]
+rfd = { version = "0.18.0", default-features = false, features = ["xdg-portal"] }
 
 [profile.release]
 opt-level = "z"

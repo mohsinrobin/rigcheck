@@ -222,6 +222,7 @@ public static class RigMon {
 
 [ordered]@{
   scanned_at = (Get-Date).ToString('yyyy-MM-dd HH:mm', $inv)
+  platform = 'windows'
   system = $system; cpu = $cpuObj; ram = $ram; gpus = $gpus; disks = $disks
   trim_enabled = $trim; battery = $battery; displays = $displays; slots = $slots
 } | ConvertTo-Json -Depth 6

@@ -1,12 +1,12 @@
 //! What the scan script reports about the machine. Shape mirrors scan.ps1's JSON.
-use serde::{Deserialize, Deserializer};
+use serde::{Deserialize, Deserializer, Serialize};
 
 /// WMI can hand back null for any number; treat it as 0 instead of failing the whole scan.
 fn nz<'de, D: Deserializer<'de>, T: Deserialize<'de> + Default>(d: D) -> Result<T, D::Error> {
     Ok(Option::<T>::deserialize(d)?.unwrap_or_default())
 }
 
-#[derive(Deserialize, Clone, Debug, Default)]
+#[derive(Deserialize, Serialize, Clone, Debug, Default)]
 #[serde(default)]
 pub struct Spec {
     pub system: System,
@@ -19,9 +19,11 @@ pub struct Spec {
     pub displays: Vec<Display>,
     pub slots: Vec<SystemSlot>,
     pub scanned_at: String,
+    /// "windows" or "linux"; empty (older scans) means windows.
+    pub platform: String,
 }
 
-#[derive(Deserialize, Clone, Debug, Default)]
+#[derive(Deserialize, Serialize, Clone, Debug, Default)]
 #[serde(default)]
 pub struct SystemSlot {
     pub designation: String,
@@ -30,7 +32,7 @@ pub struct SystemSlot {
     pub kind: String,
 }
 
-#[derive(Deserialize, Clone, Debug, Default)]
+#[derive(Deserialize, Serialize, Clone, Debug, Default)]
 #[serde(default)]
 pub struct System {
     pub manufacturer: String,
@@ -41,11 +43,13 @@ pub struct System {
     pub bios_date: String,
     pub secure_boot: Option<bool>,
     pub tpm_present: Option<bool>,
+    /// Running in a VM / WSL: hardware limits are not real.
+    pub is_virtual: Option<bool>,
     #[serde(deserialize_with = "nz")]
     pub chassis_types: Vec<u32>,
 }
 
-#[derive(Deserialize, Clone, Debug, Default)]
+#[derive(Deserialize, Serialize, Clone, Debug, Default)]
 #[serde(default)]
 pub struct Cpu {
     pub name: String,
@@ -57,7 +61,7 @@ pub struct Cpu {
     pub l3_kb: Option<u32>,
 }
 
-#[derive(Deserialize, Clone, Debug, Default)]
+#[derive(Deserialize, Serialize, Clone, Debug, Default)]
 #[serde(default)]
 pub struct Ram {
     #[serde(deserialize_with = "nz")]
@@ -69,7 +73,7 @@ pub struct Ram {
     pub sticks: Vec<Stick>,
 }
 
-#[derive(Deserialize, Clone, Debug, Default)]
+#[derive(Deserialize, Serialize, Clone, Debug, Default)]
 #[serde(default)]
 pub struct Stick {
     pub slot: String,
@@ -85,7 +89,7 @@ pub struct Stick {
     pub type_code: Option<u32>,
 }
 
-#[derive(Deserialize, Clone, Debug, Default)]
+#[derive(Deserialize, Serialize, Clone, Debug, Default)]
 #[serde(default)]
 pub struct Gpu {
     pub name: String,
@@ -94,7 +98,7 @@ pub struct Gpu {
     pub driver_date: String,
 }
 
-#[derive(Deserialize, Clone, Debug, Default)]
+#[derive(Deserialize, Serialize, Clone, Debug, Default)]
 #[serde(default)]
 pub struct Disk {
     pub model: String,
@@ -107,7 +111,7 @@ pub struct Disk {
     pub pcie_lanes: Option<u8>,
 }
 
-#[derive(Deserialize, Clone, Debug, Default)]
+#[derive(Deserialize, Serialize, Clone, Debug, Default)]
 #[serde(default)]
 pub struct Battery {
     pub design_mwh: Option<u32>,
@@ -115,7 +119,7 @@ pub struct Battery {
     pub cycles: Option<u32>,
 }
 
-#[derive(Deserialize, Clone, Debug, Default)]
+#[derive(Deserialize, Serialize, Clone, Debug, Default)]
 #[serde(default)]
 pub struct Display {
     pub name: String,

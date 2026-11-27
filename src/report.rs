@@ -70,10 +70,12 @@ fn table(head: &[String], rows: &[Vec<String>]) -> String {
 }
 
 fn use_cases(a: &Analysis) -> String {
-    let mut o = String::from("<div class=\"scroll\"><table><thead><tr><th>Work</th><th>Software</th><th>Now</th><th>After upgrade</th><th>Why</th></tr></thead><tbody>");
+    let linux = a.use_cases.iter().any(|u| u.linux_note.is_some());
+    let mut o = format!("<div class=\"scroll\"><table><thead><tr><th>Work</th><th>Software</th><th>Now</th><th>After upgrade</th><th>Why</th>{}</tr></thead><tbody>", if linux { "<th>On Linux</th>" } else { "" });
     for u in &a.use_cases {
+        let col = u.linux_note.map_or(String::new(), |n| format!("<td>{}</td>", esc(n)));
         o += &format!(
-            "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
+            "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td>{col}</tr>",
             esc(u.name), esc(u.software), badge(u.now), badge(u.after), esc(&u.reason)
         );
     }
@@ -209,6 +211,15 @@ mod tests {
         assert!(d.contains(&esc(RAW)));
         assert!(h.contains("prefers-color-scheme"));
         assert!(!h.contains("http://") && !h.contains("https://"));
+    }
+
+    #[test]
+    fn on_linux_column_only_on_linux() {
+        let mut s = parse(RAW).unwrap();
+        assert!(!html_for(&s).contains("On Linux"));
+        s.platform = "linux".into();
+        let h = html_for(&s);
+        assert!(h.contains("On Linux") && h.contains("Windows-only"));
     }
 
     #[test]

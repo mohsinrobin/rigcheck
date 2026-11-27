@@ -19,6 +19,8 @@ pub struct Spec {
     pub displays: Vec<Display>,
     pub slots: Vec<SystemSlot>,
     pub scanned_at: String,
+    /// "windows" | "linux" | "" (empty = windows, old scans)
+    pub platform: String,
 }
 
 #[derive(Deserialize, Clone, Debug, Default)]
@@ -43,6 +45,8 @@ pub struct System {
     pub tpm_present: Option<bool>,
     #[serde(deserialize_with = "nz")]
     pub chassis_types: Vec<u32>,
+    /// Running inside a VM or WSL.
+    pub is_virtual: Option<bool>,
 }
 
 #[derive(Deserialize, Clone, Debug, Default)]

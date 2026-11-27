@@ -78,6 +78,8 @@ pub struct UseVerdict {
     pub now: Mark,
     pub after: Mark,
     pub reason: String,
+    /// How this runs on Linux; Some only when the scan is from Linux.
+    pub linux_note: Option<&'static str>,
 }
 
 #[derive(Clone, Debug)]
@@ -104,6 +106,15 @@ pub struct Analysis {
 }
 
 // ---------- lookups ----------
+
+fn is_linux(s: &Spec) -> bool {
+    s.platform == "linux"
+}
+
+/// VM or WSL: the hardware seen is the guest's, so buy/upgrade advice would be wrong.
+fn is_vm(s: &Spec) -> bool {
+    s.system.is_virtual == Some(true)
+}
 
 fn find<'a, T>(table: &'a [T], key: &str, pat: impl Fn(&T) -> &str) -> Option<&'a T> {
     let k = key.to_lowercase();
@@ -402,19 +413,22 @@ fn upgrade_for(now: &Caps, up_ram: f64, can_gpu: bool, r: &Req) -> Option<String
 
 fn use_cases(s: &Spec) -> Vec<UseVerdict> {
     let now = caps(s);
-    let up_ram = ram_target(s).max(now.ram);
+    let up_ram = if is_vm(s) { now.ram } else { ram_target(s).max(now.ram) };
     let f = form(s);
+    let vm = is_vm(s);
     let mut fixed = String::new();
-    if solder(s) == Solder::All {
+    if vm {
+        // ponytail: in a VM nothing is upgradeable here, so "after" = "now"
+    } else if solder(s) == Solder::All {
         fixed += "; RAM is soldered, can't be upgraded";
     }
-    if parts_fixed(f) {
+    if parts_fixed(f) && !vm {
         fixed += &format!("; GPU/CPU can't be upgraded in this {}", form_word(f));
     }
     USE_CASES.iter().map(|uc| {
         let (rec, min) = (shortfalls(&now, &uc.rec), shortfalls(&now, &uc.min));
         let now_mark = if rec.is_empty() { Mark::Good } else if min.is_empty() { Mark::Limited } else { Mark::No };
-        let can_gpu = f == Form::Desktop;
+        let can_gpu = f == Form::Desktop && !vm;
         let (after, reason) = if now_mark == Mark::Good {
             (Mark::Good, "Meets the recommended spec".to_string())
         } else if let Some(fx) = upgrade_for(&now, up_ram, can_gpu, &uc.rec) {
@@ -426,7 +440,7 @@ fn use_cases(s: &Spec) -> Vec<UseVerdict> {
         } else {
             (Mark::No, format!("{}{fixed}", min.join(", ")))
         };
-        UseVerdict { name: uc.name, software: uc.software, now: now_mark, after, reason }
+        UseVerdict { name: uc.name, software: uc.software, now: now_mark, after, reason, linux_note: is_linux(s).then_some(uc.linux) }
     }).collect()
 }
 
@@ -539,10 +553,18 @@ fn ram_dont_buy(s: &Spec) -> Vec<String> {
     v
 }
 
+fn no_sticks_linux(s: &Spec) -> bool {
+    is_linux(s) && s.ram.sticks.is_empty()
+}
+
 fn ram_findings(s: &Spec) -> Vec<Finding> {
     let total = installed_ram(s);
     let sold = solder(s);
     let mut out = vec![];
+    // Linux without root can't read the sticks: no slot/channel/buy advice from guesses.
+    if no_sticks_linux(s) {
+        return out;
+    }
     if sold == Solder::All {
         if total < 15.5 {
             let mut x = finding(Severity::Medium, "RAM", format!("Only {} RAM (soldered)", gb(total)));
@@ -709,7 +731,7 @@ fn storage_findings(s: &Spec) -> Vec<Finding> {
             // Only for the drive's own OEM line: another maker's firmware isn't comparable.
             if let Some(fw) = i.latest_fw.filter(|fw| !d.firmware.eq_ignore_ascii_case(fw) && same_oem(&d.firmware, fw)) {
                 let mut x = finding(Severity::Low, "Storage", format!("SSD firmware update available ({} → {fw})", d.firmware));
-                x.action = "Get it from the PC maker's support page for this model. Back up first.".into();
+                x.action = if is_linux(s) { "fwupdmgr get-updates (or the maker's support page). Back up first." } else { "Get it from the PC maker's support page for this model. Back up first." }.into();
                 out.push(x);
             }
         }
@@ -724,9 +746,10 @@ fn storage_findings(s: &Spec) -> Vec<Finding> {
     }
     // ponytail: the scan doesn't say which disk holds Windows, so "all disks are hard disks" stands in for "system drive is one".
     if !s.disks.is_empty() && s.disks.iter().all(|d| d.media.eq_ignore_ascii_case("HDD")) {
-        let mut x = finding(Severity::High, "Storage", "Windows runs from a hard disk".into());
+        let os = if is_linux(s) { "The system" } else { "Windows" };
+        let mut x = finding(Severity::High, "Storage", format!("{os} runs from a hard disk"));
         x.detail = "A hard disk makes boot and every app load slow. An SSD is the biggest speed-up you can buy for this machine.".into();
-        x.action = "Add an SSD and move Windows to it (clone the disk), or replace the hard disk.".into();
+        x.action = format!("Add an SSD and move {} to it (clone the disk), or replace the hard disk.", if is_linux(s) { "the system" } else { "Windows" });
         x.buy = vec!["2.5\" SATA SSD, 250 GB or more".into()];
         x.alternatives = alts(SATA_SSD);
         if m2_total > 0 || m.is_some() {
@@ -741,7 +764,7 @@ fn storage_findings(s: &Spec) -> Vec<Finding> {
     if s.trim_enabled == Some(false) {
         let mut x = finding(Severity::Medium, "Storage", "TRIM is off".into());
         x.detail = "Without TRIM the SSD slows down over time and wears faster.".into();
-        x.action = "In an admin terminal: fsutil behavior set DisableDeleteNotify 0".into();
+        x.action = if is_linux(s) { "sudo systemctl enable --now fstrim.timer" } else { "In an admin terminal: fsutil behavior set DisableDeleteNotify 0" }.into();
         out.push(x);
     }
     let mut dont = vec![];
@@ -897,8 +920,11 @@ fn overview(s: &Spec, f: &[Finding]) -> Page {
         kv("GPU", s.gpus.iter().map(|g| g.name.clone()).collect::<Vec<_>>().join(" + ")),
         kv("Storage", s.disks.iter().map(|d| format!("{} ({:.0} GB)", d.model, d.size_gb)).collect::<Vec<_>>().join(", ")),
     ];
+    if is_vm(s) {
+        b.insert(0, Block::Note(Severity::Info, "Running inside a virtual machine / WSL: the hardware below is what the VM sees, not the real PC".into()));
+    }
     let top: Vec<&Finding> = f.iter().filter(|x| x.severity <= Severity::Medium).take(3).collect();
-    if top.is_empty() {
+    if top.is_empty() && !is_vm(s) {
         b.push(Block::Note(Severity::Info, "No problems found.".into()));
     }
     b.extend(top.iter().map(|x| Block::Note(x.severity, x.title.clone())));
@@ -962,6 +988,9 @@ fn ram_page(s: &Spec, f: &[Finding], max: &Limit) -> Page {
     if solder(s) != Solder::All {
         b.push(kvs("Supported type", ram_type(s), if machine(s).is_some() { Source::ModelDb } else { Source::Hardware }));
     }
+    if no_sticks_linux(s) {
+        b.push(Block::Note(Severity::Info, "Stick details need root on this system: run sudo dmidecode -t memory".into()));
+    }
     b.extend(notes(f, "RAM"));
     Page { title: "RAM", warn: warn(f, "RAM"), blocks: b }
 }
@@ -999,7 +1028,7 @@ fn storage_page(s: &Spec, f: &[Finding]) -> Page {
     let mut b = vec![
         Block::Table(["Drive", "Size", "Bus", "PCIe link", "Cache / NAND", "Firmware"].map(String::from).to_vec(), rows),
         kv("TRIM", yes_no(s.trim_enabled, "On", "Off")),
-        kv("Drive health", "needs admin (run as administrator to read wear and temperature)"),
+        kv("Drive health", if is_linux(s) { "needs root: sudo smartctl -a /dev/<disk>" } else { "needs admin (run as administrator to read wear and temperature)" }),
     ];
     match machine(s) {
         Some(m) => {
@@ -1086,22 +1115,34 @@ fn upgrade_page(f: &[Finding]) -> Page {
 }
 
 fn use_case_page(u: &[UseVerdict]) -> Page {
-    let rows = u.iter().map(|v| vec![v.name.into(), v.software.into(), v.now.icon().into(), v.after.icon().into(), v.reason.clone()]).collect();
+    let linux = u.iter().any(|v| v.linux_note.is_some());
+    let rows = u.iter().map(|v| {
+        let mut row: Vec<String> = vec![v.name.into(), v.software.into(), v.now.icon().into(), v.after.icon().into(), v.reason.clone()];
+        row.extend(v.linux_note.map(String::from));
+        row
+    }).collect();
+    let mut head = ["Use case", "Typical software", "Now", "After upgrade", "Why"].map(String::from).to_vec();
+    if linux {
+        head.push("On Linux".into());
+    }
     Page {
         title: "Use cases",
         warn: false,
         blocks: vec![
             Block::Note(Severity::Info, "✅ meets the recommended spec · ⚠ runs with limits · ⬆ good after the named upgrade · ❌ not suitable".into()),
-            Block::Table(["Use case", "Typical software", "Now", "After upgrade", "Why"].map(String::from).to_vec(), rows),
+            Block::Table(head, rows),
         ],
     }
 }
 
 pub fn analyze(s: &Spec) -> Analysis {
-    let mut findings = ram_findings(s);
-    findings.extend(storage_findings(s));
-    findings.extend(battery_findings(s));
-    findings.extend(fixed_findings(s));
+    let mut findings = vec![];
+    if !is_vm(s) {
+        findings.extend(ram_findings(s));
+        findings.extend(storage_findings(s));
+        findings.extend(battery_findings(s));
+        findings.extend(fixed_findings(s));
+    }
     let (max, src) = max_ram_gb(s);
     let soldered = machine(s).is_none() && solder(s) == Solder::All;
     let max_ram = Limit {
@@ -1615,6 +1656,60 @@ mod tests {
         s.battery = Some(Battery { design_mwh: Some(40000), full_mwh: Some(45000), cycles: None });
         assert_eq!(battery_health(&s).unwrap().2, 100.0);
         assert!(!page_text(page(&analyze(&s), "Battery")).contains("113"));
+    }
+
+    fn linux_hp() -> Spec {
+        let mut s = hp();
+        s.platform = "linux".into();
+        s
+    }
+
+    #[test]
+    fn linux_use_case_column() {
+        let a = analyze(&linux_hp());
+        let Block::Table(h, rows) = page(&a, "Use cases").blocks.iter().find(|b| matches!(b, Block::Table(..))).unwrap() else { unreachable!() };
+        assert_eq!(h.last().unwrap(), "On Linux");
+        assert!(rows.iter().all(|r| r.len() == h.len()));
+        assert!(uc(&a, "Civil engineering - BIM").linux_note.unwrap().contains("Windows-only"));
+        let w = analyze(&hp());
+        assert!(!page_text(page(&w, "Use cases")).contains("On Linux"));
+        assert!(w.use_cases.iter().all(|u| u.linux_note.is_none()));
+    }
+
+    #[test]
+    fn linux_wording() {
+        let mut s = linux_hp();
+        s.trim_enabled = Some(false);
+        let a = analyze(&s);
+        assert!(a.findings.iter().any(|f| f.action.contains("fstrim.timer")));
+        assert!(a.findings.iter().any(|f| f.action.contains("fwupdmgr")));
+        let t = format!("{}\n{:?}", all_text(&a), a.findings).to_lowercase();
+        assert!(!t.contains("administrator") && !t.contains("admin terminal") && t.contains("smartctl"), "{t}");
+        s.disks.iter_mut().for_each(|d| d.media = "HDD".into());
+        assert!(analyze(&s).findings.iter().any(|f| f.title == "The system runs from a hard disk"));
+        s.platform.clear();
+        assert!(analyze(&s).findings.iter().any(|f| f.title == "Windows runs from a hard disk"));
+    }
+
+    #[test]
+    fn linux_no_sticks() {
+        let mut s = linux_hp();
+        s.ram.sticks.clear();
+        let a = analyze(&s);
+        assert!(!a.findings.iter().any(|f| f.part == "RAM"));
+        assert!(page_text(page(&a, "RAM")).contains("sudo dmidecode -t memory"));
+    }
+
+    #[test]
+    fn virtual_machine_no_shopping() {
+        let mut s = hp();
+        s.system.is_virtual = Some(true);
+        let a = analyze(&s);
+        assert!(a.findings.iter().all(|f| f.buy.is_empty()), "{:?}", a.findings);
+        assert!(a.findings.is_empty());
+        assert!(a.use_cases.iter().all(|u| u.after == u.now));
+        assert!(page_text(page(&a, "Overview")).contains("virtual machine"));
+        assert_eq!(a.use_cases.len(), 20);
     }
 
     #[test]

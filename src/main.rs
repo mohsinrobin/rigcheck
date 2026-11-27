@@ -95,7 +95,8 @@ impl App {
         match std::fs::write(&path, report::report_html(a, s, raw, &s.scanned_at)) {
             Ok(()) => {
                 // Open in the default browser; failing to open is not an error worth showing.
-                let _ = std::process::Command::new("explorer").arg(&path).spawn();
+                let opener = if cfg!(windows) { "explorer" } else { "xdg-open" };
+                let _ = std::process::Command::new(opener).arg(&path).spawn();
                 self.status = Some(format!("Saved {}", path.display()));
             }
             Err(e) => self.error = Some(format!("Could not save report: {e}")),

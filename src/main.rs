@@ -27,6 +27,7 @@ struct App {
     status: Option<String>,
     selected: usize,
     scanning: Option<Receiver<ScanResult>>,
+    include_raw: bool,
 }
 
 fn sev_color(s: Severity) -> Color32 {
@@ -73,7 +74,11 @@ fn render(ui: &mut egui::Ui, blocks: &[Block]) {
             }
             Block::Settings(label, uri) => {
                 // Opens a Windows settings page; RigCheck itself never changes anything.
-                if ui.button(format!("⚙ {label}")).clicked() {
+                if !cfg!(windows) && (uri.starts_with("ms-settings:") || uri.starts_with("windowsdefender:")) {
+                    continue;
+                }
+                let btn = egui::Button::new(RichText::new(format!("⚙ {label}")).strong()).fill(ui.visuals().widgets.hovered.weak_bg_fill);
+                if ui.add(btn).on_hover_text("Opens Windows settings — RigCheck doesn't change anything").clicked() {
                     let _ = std::process::Command::new(if cfg!(windows) { "explorer" } else { "xdg-open" }).arg(uri).spawn();
                 }
             }
@@ -104,7 +109,7 @@ impl App {
             return;
         };
         let path = if path.extension().is_none() { path.with_extension("html") } else { path };
-        match std::fs::write(&path, report::report_html(a, s, raw, &s.scanned_at)) {
+        match std::fs::write(&path, report::report_html(a, s, if self.include_raw { raw } else { "" }, &s.scanned_at)) {
             Ok(()) => {
                 // Open in the default browser; failing to open is not an error worth showing.
                 let opener = if cfg!(windows) { "explorer" } else { "xdg-open" };
@@ -142,6 +147,8 @@ impl eframe::App for App {
                 if ui.add_enabled(self.result.is_some(), egui::Button::new(RichText::new("Save report").size(16.0))).clicked() {
                     self.save_report();
                 }
+                ui.checkbox(&mut self.include_raw, "Include raw scan data")
+                    .on_hover_text("Contains open ports, installed software and account names — share carefully");
                 if scanning {
                     ui.spinner();
                     ui.label("Scanning…");
@@ -152,6 +159,11 @@ impl eframe::App for App {
                     });
                 }
             });
+            if let Some((s, _, _)) = &self.result {
+                for e in &s.scan_errors {
+                    ui.label(RichText::new(format!("⚠ {e}")).color(sev_color(Severity::Medium)));
+                }
+            }
             if let Some(e) = &self.error {
                 ui.label(RichText::new(e).color(Color32::from_rgb(230, 80, 70)));
             }

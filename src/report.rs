@@ -1,5 +1,5 @@
 //! Self-contained HTML report (inline CSS, no JS, no external resources).
-use crate::advisor::{machine_name, Analysis, Block, Mark, Severity};
+use crate::advisor::{machine_name, Analysis, Block, Kind, Mark, Severity};
 use crate::spec::Spec;
 
 fn esc(s: &str) -> String {
@@ -82,6 +82,18 @@ fn use_cases(a: &Analysis) -> String {
     o + "</tbody></table></div>"
 }
 
+/// "1 High · 2 Medium" or "No problems found" (same wording as the Overview).
+fn counts(a: &Analysis, kind: Kind) -> String {
+    let p: Vec<String> = [(Severity::High, "High"), (Severity::Medium, "Medium"), (Severity::Low, "Low")]
+        .iter()
+        .filter_map(|(v, l)| {
+            let n = a.findings.iter().filter(|f| f.kind == kind && f.severity == *v).count();
+            (n > 0).then(|| format!("{n} {l}"))
+        })
+        .collect();
+    if p.is_empty() { "No problems found".into() } else { p.join(" · ") }
+}
+
 fn cards(a: &Analysis, s: &Spec) -> String {
     let disks: Vec<String> = s.disks.iter().map(|d| format!("{} ({:.0} GB)", d.model, d.size_gb)).collect();
     let gpus: Vec<&str> = s.gpus.iter().map(|g| g.name.as_str()).collect();
@@ -105,6 +117,10 @@ fn cards(a: &Analysis, s: &Spec) -> String {
         ("Storage", if disks.is_empty() { "none found".into() } else { disks.join(", ") }),
         ("Battery", battery),
     ] {
+        o += &format!("<div class=\"card\"><b>{k}</b><span>{}</span></div>", esc(&v));
+    }
+    for (k, ch, kind) in [("Security", s.security.checked, Kind::Security), ("Speed", s.speed.checked, Kind::Speed)] {
+        let v = if ch { counts(a, kind) } else { "Not checked".into() };
         o += &format!("<div class=\"card\"><b>{k}</b><span>{}</span></div>", esc(&v));
     }
     o += "</div>";
@@ -144,7 +160,7 @@ pub fn report_html(a: &Analysis, s: &Spec, raw_json: &str, scanned_at: &str) -> 
                     Block::Note(sev, t) => o += &note(*sev, t),
                     Block::Table(h, r) => o += &table(h, r),
                     // A report can't open settings; name the page instead.
-                    Block::Settings(label, uri) => o += &format!("<p class=\"tag\">{}: {}</p>", esc(label), esc(uri)),
+                    Block::Settings(label, _) => o += &format!("<p class=\"tag\">Settings: {}</p>", esc(label)),
                 }
             }
             if kv_open {
@@ -153,7 +169,12 @@ pub fn report_html(a: &Analysis, s: &Spec, raw_json: &str, scanned_at: &str) -> 
         }
         o += "</section>";
     }
-    o += &format!("<details><summary>Raw scan data</summary><pre>{}</pre></details></div></body></html>", esc(raw_json));
+    if raw_json.is_empty() {
+        o += "<p class=\"sub\">Raw scan data not included</p>";
+    } else {
+        o += &format!("<details><summary>Raw scan data</summary><p class=\"note medium\">Contains open ports, installed software and account names — share carefully</p><pre>{}</pre></details>", esc(raw_json));
+    }
+    o += "</div></body></html>";
     o
 }
 
@@ -222,6 +243,20 @@ mod tests {
         s.platform = "linux".into();
         let h = html_for(&s);
         assert!(h.contains("On Linux") && h.contains("Windows-only"));
+    }
+
+    #[test]
+    fn raw_opt_in_and_cards() {
+        let s = parse(RAW).unwrap();
+        let a = analyze(&s);
+        let off = report_html(&a, &s, "", "x");
+        assert!(!off.contains("<details>") && off.contains("Raw scan data not included"));
+        let on = html_for(&s);
+        assert!(on.contains("share carefully") && !on.contains("not included"));
+        assert!(on.contains("<b>Security</b>") && on.contains("<b>Speed</b>"));
+        let mut s2 = s.clone();
+        s2.security.checked = false;
+        assert!(report_html(&analyze(&s2), &s2, "", "x").contains("<b>Security</b><span>Not checked"));
     }
 
     #[test]

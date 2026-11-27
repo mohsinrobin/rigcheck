@@ -2,10 +2,10 @@
 mod advisor;
 mod cpu_db;
 mod gpu_db;
-#[allow(dead_code)]
+#[cfg_attr(windows, allow(dead_code))] // used by the Linux scan; tests run everywhere
 mod linux_devices;
 mod knowledge;
-#[allow(dead_code)]
+#[cfg_attr(windows, allow(dead_code))]
 mod linux_scan;
 mod report;
 mod spec;

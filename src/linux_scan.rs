@@ -137,9 +137,9 @@ pub fn scan_root(root: &Path) -> Spec {
         },
         cpu,
         ram: ram(root),
-        gpus: Vec::new(),     // filled by linux_devices (wired at merge)
-        disks: Vec::new(),    // filled by linux_devices (wired at merge)
-        displays: Vec::new(), // filled by linux_devices (wired at merge)
+        gpus: crate::linux_devices::gpus(root),
+        disks: crate::linux_devices::disks(root),
+        displays: crate::linux_devices::displays(root),
         // "never claim off": the timer being absent proves nothing (fstrim may run another way).
         trim_enabled: root.join("etc/systemd/system/timers.target.wants/fstrim.timer").exists().then_some(true),
         battery: battery(root),
@@ -259,6 +259,19 @@ fn battery(root: &Path) -> Option<Battery> {
 
 #[cfg(test)]
 mod tests {
+    /// Same laptop, two OSes: the advice must not depend on which OS scanned it.
+    #[test]
+    fn hp_same_verdicts_on_windows_and_linux() {
+        use crate::advisor::{Analysis, analyze};
+        let win = crate::spec::parse(include_str!("../tests/fixtures/2021_hp_pavilion_15_ec2.json")).unwrap();
+        let lin = super::scan_root(std::path::Path::new("tests/linux/hp_pavilion_15_ec2_ubuntu"));
+        let (a, b) = (analyze(&win), analyze(&lin));
+        assert_eq!(a.max_ram.value, b.max_ram.value);
+        let marks = |x: &Analysis| x.use_cases.iter().map(|u| (u.name, u.now, u.after)).collect::<Vec<_>>();
+        assert_eq!(marks(&a), marks(&b));
+        assert!(b.findings.iter().any(|f| f.title.contains("8 GB of 20 GB")));
+    }
+
     use super::*;
 
     fn scan(name: &str) -> Spec {
@@ -296,7 +309,9 @@ mod tests {
         let b = s.battery.unwrap();
         assert_eq!((b.design_mwh, b.full_mwh, b.cycles), (Some(52500), Some(41268), None));
         assert_eq!(b.full_mwh, w.battery.unwrap().full_mwh);
-        assert!(s.gpus.is_empty() && s.disks.is_empty() && s.displays.is_empty());
+        // devices come from linux_devices, wired into scan_root
+        assert_eq!((s.gpus.len(), s.disks.len(), s.displays.len()), (2, 1, 1));
+        assert_eq!(s.disks[0].pcie_gen, w.disks[0].pcie_gen);
         assert!(s.scanned_at.ends_with(" UTC") && s.scanned_at.len() == 20);
     }
 

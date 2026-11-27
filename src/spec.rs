@@ -139,7 +139,16 @@ pub fn parse(json: &str) -> Result<Spec, String> {
 
 /// Runs the embedded scan script. Written to a temp file, then run as a script block
 /// (execution policy, even Group Policy, doesn't apply to script blocks). 60 s timeout.
+/// Linux: read /sys, /proc and the udev database directly (no root, no shell).
+#[cfg(not(windows))]
+pub fn scan() -> Result<(Spec, String), String> {
+    let spec = crate::linux_scan::scan_root(std::path::Path::new("/"));
+    let raw = serde_json::to_string_pretty(&spec).map_err(|e| format!("Could not encode scan: {e}"))?;
+    Ok((spec, raw))
+}
+
 /// Returns the parsed spec and the raw JSON (the HTML report embeds it).
+#[cfg(windows)]
 pub fn scan() -> Result<(Spec, String), String> {
     use std::io::Read;
     use std::os::windows::process::CommandExt;

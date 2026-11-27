@@ -6,6 +6,15 @@ fn nz<'de, D: Deserializer<'de>, T: Deserialize<'de> + Default>(d: D) -> Result<
     Ok(Option::<T>::deserialize(d)?.unwrap_or_default())
 }
 
+fn yes() -> bool {
+    true
+}
+
+/// Days since the last update; a garbled or future hotfix date can come out negative: clamp to 0.
+fn days_ago<'de, D: Deserializer<'de>>(d: D) -> Result<Option<u32>, D::Error> {
+    Ok(Option::<i64>::deserialize(d)?.map(|v| v.clamp(0, u32::MAX as i64) as u32))
+}
+
 #[derive(Deserialize, Serialize, Clone, Debug, Default)]
 #[serde(default)]
 pub struct Spec {
@@ -143,8 +152,11 @@ pub struct Display {
 #[derive(Deserialize, Serialize, Clone, Debug, Default)]
 #[serde(default)]
 pub struct Software {
+    #[serde(deserialize_with = "nz")]
     pub programs: Vec<Program>,
+    #[serde(deserialize_with = "nz")]
     pub services: Vec<Service>,
+    #[serde(deserialize_with = "nz")]
     pub startup: Vec<StartupItem>,
 }
 
@@ -186,10 +198,22 @@ pub struct StartupItem {
 pub struct Security {
     /// false = not scanned (Linux for now, older scans, or the security scan failed).
     pub checked: bool,
+    #[serde(deserialize_with = "nz")]
     pub listening: Vec<Listener>,
+    #[serde(deserialize_with = "nz")]
     pub firewall: Vec<FirewallProfile>,
     /// Display names from Security Center (e.g. "Windows Defender", "Avast Antivirus").
+    #[serde(deserialize_with = "nz")]
     pub av_products: Vec<String>,
+    /// Enabled third-party or Microsoft AV products only (Security Center productState), de-duplicated.
+    #[serde(deserialize_with = "nz")]
+    pub av_enabled: Vec<String>,
+    /// Enabled firewall products registered in Security Center (e.g. from a Norton or ESET suite).
+    #[serde(deserialize_with = "nz")]
+    pub firewall_products: Vec<String>,
+    /// AV products whose virus definitions are out of date (Security Center productState).
+    #[serde(deserialize_with = "nz")]
+    pub av_outdated: Vec<String>,
     pub defender_realtime: Option<bool>,
     pub defender_signature_age_days: Option<u32>,
     pub defender_tamper: Option<bool>,
@@ -199,20 +223,28 @@ pub struct Security {
     /// e.g. "24H2"
     pub os_display_version: String,
     pub os_build: Option<u32>,
+    #[serde(deserialize_with = "days_ago")]
     pub last_update_days: Option<u32>,
     pub rdp_enabled: Option<bool>,
     pub remote_assistance: Option<bool>,
     pub uac_enabled: Option<bool>,
     /// ConsentPromptBehaviorAdmin (0 = never notify … 5 = default).
     pub uac_level: Option<u32>,
+    /// SMB1 server (LanmanServer) on. The client driver alone is `smb1_client`.
     pub smb1_enabled: Option<bool>,
+    pub smb1_client: Option<bool>,
     /// Memory integrity (HVCI).
     pub hvci: Option<bool>,
     pub lsa_protection: Option<bool>,
     pub powershell_v2: Option<bool>,
     pub autorun_disabled: Option<bool>,
+    #[serde(deserialize_with = "nz")]
     pub users: Vec<UserAccount>,
+    /// false when the Administrators group could not be read: `admin` flags are then unreliable.
+    #[serde(default = "yes")]
+    pub admins_known: bool,
     /// Non-Microsoft drivers only (inbox drivers are dated 2006 and would all look "old").
+    #[serde(deserialize_with = "nz")]
     pub drivers: Vec<DriverInfo>,
 }
 
@@ -244,6 +276,8 @@ pub struct UserAccount {
     pub password_required: Option<bool>,
     /// Built-in Administrator / Guest / DefaultAccount / WDAGUtilityAccount.
     pub builtin: bool,
+    /// Last part of the account SID: 500 = built-in Administrator, 501 = Guest.
+    pub rid: Option<u32>,
 }
 
 #[derive(Deserialize, Serialize, Clone, Debug, Default)]
@@ -266,13 +300,16 @@ pub struct Speed {
     /// Active power plan name, e.g. "Balanced".
     pub power_plan: String,
     pub on_battery: Option<bool>,
+    #[serde(deserialize_with = "nz")]
     pub volumes: Vec<Volume>,
     pub temp_mb: Option<f64>,
     pub downloads_mb: Option<f64>,
     pub ram_used_pct: Option<f64>,
     pub commit_used_gb: Option<f64>,
     pub commit_limit_gb: Option<f64>,
+    #[serde(deserialize_with = "nz")]
     pub top_memory: Vec<ProcUsage>,
+    #[serde(deserialize_with = "nz")]
     pub top_cpu: Vec<ProcUsage>,
     pub uptime_days: Option<f64>,
     pub sysmain_running: Option<bool>,

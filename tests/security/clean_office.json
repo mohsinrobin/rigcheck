@@ -62,27 +62,31 @@
   "lsa_protection": true,
   "powershell_v2": false,
   "autorun_disabled": true,
+  "admins_known": true,
   "users": [
    {
     "name": "Administrator",
     "enabled": false,
     "admin": true,
     "password_required": true,
-    "builtin": true
+    "builtin": true,
+    "rid": 500
    },
    {
     "name": "Guest",
     "enabled": false,
     "admin": false,
     "password_required": false,
-    "builtin": true
+    "builtin": true,
+    "rid": 501
    },
    {
     "name": "office",
     "enabled": true,
     "admin": true,
     "password_required": true,
-    "builtin": false
+    "builtin": false,
+    "rid": 1001
    }
   ],
   "drivers": [

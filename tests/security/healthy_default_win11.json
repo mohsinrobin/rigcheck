@@ -1,0 +1,58 @@
+{
+ "scanned_at": "2026-11-27 09:00",
+ "security": {
+  "checked": true,
+  "listening": [
+   { "port": 135, "address": "0.0.0.0", "process": "svchost", "protocol": "TCP" },
+   { "port": 135, "address": "::", "process": "svchost", "protocol": "TCP" },
+   { "port": 139, "address": "192.168.1.23", "process": "System", "protocol": "TCP" },
+   { "port": 445, "address": "0.0.0.0", "process": "System", "protocol": "TCP" },
+   { "port": 5040, "address": "0.0.0.0", "process": "svchost", "protocol": "TCP" },
+   { "port": 49664, "address": "0.0.0.0", "process": "lsass", "protocol": "TCP" },
+   { "port": 49665, "address": "0.0.0.0", "process": "wininit", "protocol": "TCP" },
+   { "port": 49666, "address": "0.0.0.0", "process": "svchost", "protocol": "TCP" },
+   { "port": 49667, "address": "0.0.0.0", "process": "svchost", "protocol": "TCP" },
+   { "port": 49668, "address": "0.0.0.0", "process": "spoolsv", "protocol": "TCP" },
+   { "port": 49669, "address": "0.0.0.0", "process": "services", "protocol": "TCP" }
+  ],
+  "firewall": [
+   { "name": "Domain", "enabled": true },
+   { "name": "Private", "enabled": true },
+   { "name": "Public", "enabled": true }
+  ],
+  "av_products": ["Windows Defender"],
+  "av_enabled": ["Windows Defender"],
+  "firewall_products": [],
+  "defender_realtime": true,
+  "defender_signature_age_days": 1,
+  "defender_tamper": true,
+  "bitlocker_system": "on",
+  "os_edition": "Core",
+  "os_display_version": "25H2",
+  "os_build": 26200,
+  "last_update_days": 33,
+  "rdp_enabled": false,
+  "remote_assistance": true,
+  "uac_enabled": true,
+  "uac_level": 5,
+  "smb1_enabled": false,
+  "smb1_client": false,
+  "hvci": true,
+  "lsa_protection": true,
+  "powershell_v2": false,
+  "admins_known": true,
+  "users": [
+   { "name": "Administrator", "enabled": false, "admin": true, "password_required": true, "builtin": true, "rid": 500 },
+   { "name": "DefaultAccount", "enabled": false, "admin": false, "password_required": false, "builtin": true, "rid": 503 },
+   { "name": "Guest", "enabled": false, "admin": false, "password_required": false, "builtin": true, "rid": 501 },
+   { "name": "WDAGUtilityAccount", "enabled": false, "admin": false, "password_required": true, "builtin": true, "rid": 504 },
+   { "name": "owner", "enabled": true, "admin": true, "password_required": true, "builtin": false, "rid": 1001 }
+  ],
+  "drivers": [
+   { "device": "Realtek PCIe GbE Family Controller", "class": "Net", "provider": "Realtek", "version": "10.50", "date": "2021-03-04" },
+   { "device": "Intel(R) UHD Graphics", "class": "Display", "provider": "Intel Corporation", "version": "27.20", "date": "2021-06-10" },
+   { "device": "Intel(R) Wireless Bluetooth(R)", "class": "Bluetooth", "provider": "Intel Corporation", "version": "22.0", "date": "2021-02-02" }
+  ]
+ },
+ "software": {}
+}

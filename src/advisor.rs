@@ -474,6 +474,21 @@ fn use_cases(s: &Spec) -> Vec<UseVerdict> {
 
 // ---------- findings ----------
 
+/// Word-boundary match of a name against `needle` (both lower case; the needle may be several
+/// words that must match consecutive alphanumeric tokens of `hay`). "riot" is not "patriot".
+/// ponytail: words under 4 letters must equal a token, up to 6 letters must start one, longer ones may sit
+/// inside one ("wireguard" in "wireguardtunnel"). Misses a short product glued mid-word; add its full name.
+pub(crate) fn has_word(hay: &str, needle: &str) -> bool {
+    let toks: Vec<&str> = hay.split(|c: char| !c.is_alphanumeric()).filter(|t| !t.is_empty()).collect();
+    let words: Vec<&str> = needle.split(|c: char| !c.is_alphanumeric()).filter(|t| !t.is_empty()).collect();
+    if words.is_empty() || toks.len() < words.len() {
+        return false;
+    }
+    toks.windows(words.len()).any(|w| {
+        w.iter().zip(&words).all(|(t, n)| if n.len() < 4 { t == n } else if n.len() < 7 { t.starts_with(n) } else { t.contains(n) })
+    })
+}
+
 pub(crate) fn finding(severity: Severity, part: &'static str, title: String) -> Finding {
     Finding { severity, kind: Kind::Hardware, part, title, detail: String::new(), action: String::new(), buy: vec![], alternatives: vec![], dont_buy: vec![], settings: None }
 }

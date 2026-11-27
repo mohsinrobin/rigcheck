@@ -878,6 +878,11 @@ fn fixed_findings(s: &Spec) -> Vec<Finding> {
 
 // ---------- pages ----------
 
+/// Empty strings from the scan read as "not available", never as a blank.
+fn or_na(v: String) -> String {
+    if v.trim().is_empty() { "not available".into() } else { v }
+}
+
 fn kv(label: &str, value: impl Into<String>) -> Block {
     Block::Kv(label.into(), value.into(), Source::Hardware)
 }
@@ -908,11 +913,16 @@ fn overview(s: &Spec, f: &[Finding]) -> Page {
         _ => format!("{} installed", gb(installed_ram(s))),
     };
     let mut b = vec![
-        kv("Machine", machine_name(s)),
+        kv("Machine", or_na(machine_name(s))),
         kv("Type", match form(s) { Form::Unknown => "unknown (no chassis type reported)", x => form_word(x) }),
-        kv("SKU", sy.sku.clone()),
+        kv("SKU", or_na(sy.sku.clone())),
         kv("OS", sy.os.clone()),
-        kv("BIOS", format!("{} ({})", sy.bios_version, sy.bios_date)),
+        kv("BIOS", match (sy.bios_version.is_empty(), sy.bios_date.is_empty()) {
+            (true, true) => "not available".into(),
+            (false, true) => sy.bios_version.clone(),
+            (true, false) => sy.bios_date.clone(),
+            (false, false) => format!("{} ({})", sy.bios_version, sy.bios_date),
+        }),
         kv("Secure Boot", yes_no(sy.secure_boot, "On", "Off")),
         kv("TPM", yes_no(sy.tpm_present, "Present", "Not found")),
         kv("CPU", s.cpu.name.clone()),
@@ -1115,16 +1125,15 @@ fn upgrade_page(f: &[Finding]) -> Page {
 }
 
 fn use_case_page(u: &[UseVerdict]) -> Page {
-    let linux = u.iter().any(|v| v.linux_note.is_some());
+    // The app wraps only the last column, so the Linux note goes inside "Why" (the HTML report has its own column).
     let rows = u.iter().map(|v| {
-        let mut row: Vec<String> = vec![v.name.into(), v.software.into(), v.now.icon().into(), v.after.icon().into(), v.reason.clone()];
-        row.extend(v.linux_note.map(String::from));
-        row
+        let why = match v.linux_note {
+            Some(n) => format!("{}\nOn Linux: {n}", v.reason),
+            None => v.reason.clone(),
+        };
+        vec![v.name.into(), v.software.into(), v.now.icon().into(), v.after.icon().into(), why]
     }).collect();
-    let mut head = ["Use case", "Typical software", "Now", "After upgrade", "Why"].map(String::from).to_vec();
-    if linux {
-        head.push("On Linux".into());
-    }
+    let head = ["Use case", "Typical software", "Now", "After upgrade", "Why"].map(String::from).to_vec();
     Page {
         title: "Use cases",
         warn: false,
@@ -1665,11 +1674,22 @@ mod tests {
     }
 
     #[test]
+    fn empty_identity_fields_say_not_available() {
+        let mut s = linux_hp();
+        (s.system.manufacturer, s.system.model, s.system.sku) = (String::new(), String::new(), String::new());
+        (s.system.bios_version, s.system.bios_date) = (String::new(), String::new());
+        let t = page_text(page(&analyze(&s), "Overview"));
+        assert!(!t.contains("\"()\"") && !t.contains("\"Machine\", \"\""), "{t}");
+        assert!(t.contains("\"SKU\", \"not available\""), "{t}");
+    }
+
+    #[test]
     fn linux_use_case_column() {
         let a = analyze(&linux_hp());
         let Block::Table(h, rows) = page(&a, "Use cases").blocks.iter().find(|b| matches!(b, Block::Table(..))).unwrap() else { unreachable!() };
-        assert_eq!(h.last().unwrap(), "On Linux");
-        assert!(rows.iter().all(|r| r.len() == h.len()));
+        // The app wraps only the last column, so the Linux note lives inside "Why".
+        assert_eq!(h.last().unwrap(), "Why");
+        assert!(rows.iter().all(|r| r.len() == h.len() && r.last().unwrap().contains("On Linux:")));
         assert!(uc(&a, "Civil engineering - BIM").linux_note.unwrap().contains("Windows-only"));
         let w = analyze(&hp());
         assert!(!page_text(page(&w, "Use cases")).contains("On Linux"));

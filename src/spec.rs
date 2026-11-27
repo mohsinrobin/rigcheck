@@ -132,6 +132,7 @@ pub struct Display {
     pub scale_pct: Option<u32>,
 }
 
+#[cfg_attr(not(windows), allow(dead_code))] // Windows scan + tests
 pub fn parse(json: &str) -> Result<Spec, String> {
     // PowerShell may prepend a UTF-8 BOM.
     serde_json::from_str(json.trim_start_matches('\u{feff}')).map_err(|e| format!("Could not read scan output: {e}"))

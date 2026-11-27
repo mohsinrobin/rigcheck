@@ -5,6 +5,8 @@ mod gpu_db;
 #[allow(dead_code)]
 mod linux_devices;
 mod knowledge;
+#[allow(dead_code)]
+mod linux_scan;
 mod report;
 mod spec;
 

@@ -1,0 +1,48 @@
+processor	: 0
+vendor_id	: X
+model name	: Intel(R) Core(TM) i5-9400 CPU @ 2.90GHz
+physical id	: 0
+siblings	: 6
+core id		: 0
+flags		: fpu sse2 avx2 vmx
+
+processor	: 1
+vendor_id	: X
+model name	: Intel(R) Core(TM) i5-9400 CPU @ 2.90GHz
+physical id	: 0
+siblings	: 6
+core id		: 1
+flags		: fpu sse2 avx2 vmx
+
+processor	: 2
+vendor_id	: X
+model name	: Intel(R) Core(TM) i5-9400 CPU @ 2.90GHz
+physical id	: 0
+siblings	: 6
+core id		: 2
+flags		: fpu sse2 avx2 vmx
+
+processor	: 3
+vendor_id	: X
+model name	: Intel(R) Core(TM) i5-9400 CPU @ 2.90GHz
+physical id	: 0
+siblings	: 6
+core id		: 3
+flags		: fpu sse2 avx2 vmx
+
+processor	: 4
+vendor_id	: X
+model name	: Intel(R) Core(TM) i5-9400 CPU @ 2.90GHz
+physical id	: 0
+siblings	: 6
+core id		: 4
+flags		: fpu sse2 avx2 vmx
+
+processor	: 5
+vendor_id	: X
+model name	: Intel(R) Core(TM) i5-9400 CPU @ 2.90GHz
+physical id	: 0
+siblings	: 6
+core id		: 5
+flags		: fpu sse2 avx2 vmx
+

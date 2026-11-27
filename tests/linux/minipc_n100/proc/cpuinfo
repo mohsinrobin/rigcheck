@@ -1,0 +1,32 @@
+processor	: 0
+vendor_id	: X
+model name	: Intel(R) N100
+physical id	: 0
+siblings	: 4
+core id		: 0
+flags		: fpu sse2 avx2 vmx
+
+processor	: 1
+vendor_id	: X
+model name	: Intel(R) N100
+physical id	: 0
+siblings	: 4
+core id		: 1
+flags		: fpu sse2 avx2 vmx
+
+processor	: 2
+vendor_id	: X
+model name	: Intel(R) N100
+physical id	: 0
+siblings	: 4
+core id		: 2
+flags		: fpu sse2 avx2 vmx
+
+processor	: 3
+vendor_id	: X
+model name	: Intel(R) N100
+physical id	: 0
+siblings	: 4
+core id		: 3
+flags		: fpu sse2 avx2 vmx
+

@@ -3,6 +3,8 @@ mod advisor;
 mod cpu_db;
 mod gpu_db;
 mod knowledge;
+#[allow(dead_code)]
+mod linux_scan;
 mod report;
 mod spec;
 

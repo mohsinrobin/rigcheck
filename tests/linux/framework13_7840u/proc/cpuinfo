@@ -1,0 +1,128 @@
+processor	: 0
+vendor_id	: X
+model name	: AMD Ryzen 7 7840U w/ Radeon 780M Graphics
+physical id	: 0
+siblings	: 16
+core id		: 0
+flags		: fpu sse2 avx2 svm
+
+processor	: 1
+vendor_id	: X
+model name	: AMD Ryzen 7 7840U w/ Radeon 780M Graphics
+physical id	: 0
+siblings	: 16
+core id		: 0
+flags		: fpu sse2 avx2 svm
+
+processor	: 2
+vendor_id	: X
+model name	: AMD Ryzen 7 7840U w/ Radeon 780M Graphics
+physical id	: 0
+siblings	: 16
+core id		: 1
+flags		: fpu sse2 avx2 svm
+
+processor	: 3
+vendor_id	: X
+model name	: AMD Ryzen 7 7840U w/ Radeon 780M Graphics
+physical id	: 0
+siblings	: 16
+core id		: 1
+flags		: fpu sse2 avx2 svm
+
+processor	: 4
+vendor_id	: X
+model name	: AMD Ryzen 7 7840U w/ Radeon 780M Graphics
+physical id	: 0
+siblings	: 16
+core id		: 2
+flags		: fpu sse2 avx2 svm
+
+processor	: 5
+vendor_id	: X
+model name	: AMD Ryzen 7 7840U w/ Radeon 780M Graphics
+physical id	: 0
+siblings	: 16
+core id		: 2
+flags		: fpu sse2 avx2 svm
+
+processor	: 6
+vendor_id	: X
+model name	: AMD Ryzen 7 7840U w/ Radeon 780M Graphics
+physical id	: 0
+siblings	: 16
+core id		: 3
+flags		: fpu sse2 avx2 svm
+
+processor	: 7
+vendor_id	: X
+model name	: AMD Ryzen 7 7840U w/ Radeon 780M Graphics
+physical id	: 0
+siblings	: 16
+core id		: 3
+flags		: fpu sse2 avx2 svm
+
+processor	: 8
+vendor_id	: X
+model name	: AMD Ryzen 7 7840U w/ Radeon 780M Graphics
+physical id	: 0
+siblings	: 16
+core id		: 4
+flags		: fpu sse2 avx2 svm
+
+processor	: 9
+vendor_id	: X
+model name	: AMD Ryzen 7 7840U w/ Radeon 780M Graphics
+physical id	: 0
+siblings	: 16
+core id		: 4
+flags		: fpu sse2 avx2 svm
+
+processor	: 10
+vendor_id	: X
+model name	: AMD Ryzen 7 7840U w/ Radeon 780M Graphics
+physical id	: 0
+siblings	: 16
+core id		: 5
+flags		: fpu sse2 avx2 svm
+
+processor	: 11
+vendor_id	: X
+model name	: AMD Ryzen 7 7840U w/ Radeon 780M Graphics
+physical id	: 0
+siblings	: 16
+core id		: 5
+flags		: fpu sse2 avx2 svm
+
+processor	: 12
+vendor_id	: X
+model name	: AMD Ryzen 7 7840U w/ Radeon 780M Graphics
+physical id	: 0
+siblings	: 16
+core id		: 6
+flags		: fpu sse2 avx2 svm
+
+processor	: 13
+vendor_id	: X
+model name	: AMD Ryzen 7 7840U w/ Radeon 780M Graphics
+physical id	: 0
+siblings	: 16
+core id		: 6
+flags		: fpu sse2 avx2 svm
+
+processor	: 14
+vendor_id	: X
+model name	: AMD Ryzen 7 7840U w/ Radeon 780M Graphics
+physical id	: 0
+siblings	: 16
+core id		: 7
+flags		: fpu sse2 avx2 svm
+
+processor	: 15
+vendor_id	: X
+model name	: AMD Ryzen 7 7840U w/ Radeon 780M Graphics
+physical id	: 0
+siblings	: 16
+core id		: 7
+flags		: fpu sse2 avx2 svm
+

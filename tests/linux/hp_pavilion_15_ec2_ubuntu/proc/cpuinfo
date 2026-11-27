@@ -1,0 +1,96 @@
+processor	: 0
+vendor_id	: X
+model name	: AMD Ryzen 5 5600H with Radeon Graphics
+physical id	: 0
+siblings	: 12
+core id		: 0
+flags		: fpu sse2 avx2 svm
+
+processor	: 1
+vendor_id	: X
+model name	: AMD Ryzen 5 5600H with Radeon Graphics
+physical id	: 0
+siblings	: 12
+core id		: 0
+flags		: fpu sse2 avx2 svm
+
+processor	: 2
+vendor_id	: X
+model name	: AMD Ryzen 5 5600H with Radeon Graphics
+physical id	: 0
+siblings	: 12
+core id		: 1
+flags		: fpu sse2 avx2 svm
+
+processor	: 3
+vendor_id	: X
+model name	: AMD Ryzen 5 5600H with Radeon Graphics
+physical id	: 0
+siblings	: 12
+core id		: 1
+flags		: fpu sse2 avx2 svm
+
+processor	: 4
+vendor_id	: X
+model name	: AMD Ryzen 5 5600H with Radeon Graphics
+physical id	: 0
+siblings	: 12
+core id		: 2
+flags		: fpu sse2 avx2 svm
+
+processor	: 5
+vendor_id	: X
+model name	: AMD Ryzen 5 5600H with Radeon Graphics
+physical id	: 0
+siblings	: 12
+core id		: 2
+flags		: fpu sse2 avx2 svm
+
+processor	: 6
+vendor_id	: X
+model name	: AMD Ryzen 5 5600H with Radeon Graphics
+physical id	: 0
+siblings	: 12
+core id		: 3
+flags		: fpu sse2 avx2 svm
+
+processor	: 7
+vendor_id	: X
+model name	: AMD Ryzen 5 5600H with Radeon Graphics
+physical id	: 0
+siblings	: 12
+core id		: 3
+flags		: fpu sse2 avx2 svm
+
+processor	: 8
+vendor_id	: X
+model name	: AMD Ryzen 5 5600H with Radeon Graphics
+physical id	: 0
+siblings	: 12
+core id		: 4
+flags		: fpu sse2 avx2 svm
+
+processor	: 9
+vendor_id	: X
+model name	: AMD Ryzen 5 5600H with Radeon Graphics
+physical id	: 0
+siblings	: 12
+core id		: 4
+flags		: fpu sse2 avx2 svm
+
+processor	: 10
+vendor_id	: X
+model name	: AMD Ryzen 5 5600H with Radeon Graphics
+physical id	: 0
+siblings	: 12
+core id		: 5
+flags		: fpu sse2 avx2 svm
+
+processor	: 11
+vendor_id	: X
+model name	: AMD Ryzen 5 5600H with Radeon Graphics
+physical id	: 0
+siblings	: 12
+core id		: 5
+flags		: fpu sse2 avx2 svm
+

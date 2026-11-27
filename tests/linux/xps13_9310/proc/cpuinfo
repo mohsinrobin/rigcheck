@@ -1,0 +1,64 @@
+processor	: 0
+vendor_id	: X
+model name	: 11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz
+physical id	: 0
+siblings	: 8
+core id		: 0
+flags		: fpu sse2 avx2 avx512f vmx
+
+processor	: 1
+vendor_id	: X
+model name	: 11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz
+physical id	: 0
+siblings	: 8
+core id		: 0
+flags		: fpu sse2 avx2 avx512f vmx
+
+processor	: 2
+vendor_id	: X
+model name	: 11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz
+physical id	: 0
+siblings	: 8
+core id		: 1
+flags		: fpu sse2 avx2 avx512f vmx
+
+processor	: 3
+vendor_id	: X
+model name	: 11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz
+physical id	: 0
+siblings	: 8
+core id		: 1
+flags		: fpu sse2 avx2 avx512f vmx
+
+processor	: 4
+vendor_id	: X
+model name	: 11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz
+physical id	: 0
+siblings	: 8
+core id		: 2
+flags		: fpu sse2 avx2 avx512f vmx
+
+processor	: 5
+vendor_id	: X
+model name	: 11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz
+physical id	: 0
+siblings	: 8
+core id		: 2
+flags		: fpu sse2 avx2 avx512f vmx
+
+processor	: 6
+vendor_id	: X
+model name	: 11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz
+physical id	: 0
+siblings	: 8
+core id		: 3
+flags		: fpu sse2 avx2 avx512f vmx
+
+processor	: 7
+vendor_id	: X
+model name	: 11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz
+physical id	: 0
+siblings	: 8
+core id		: 3
+flags		: fpu sse2 avx2 avx512f vmx
+

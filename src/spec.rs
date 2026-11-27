@@ -19,6 +19,8 @@ pub struct Spec {
     pub displays: Vec<Display>,
     pub slots: Vec<SystemSlot>,
     pub scanned_at: String,
+    /// "windows" | "linux"
+    pub platform: String,
 }
 
 #[derive(Deserialize, Clone, Debug, Default)]
@@ -41,6 +43,7 @@ pub struct System {
     pub bios_date: String,
     pub secure_boot: Option<bool>,
     pub tpm_present: Option<bool>,
+    pub is_virtual: Option<bool>,
     #[serde(deserialize_with = "nz")]
     pub chassis_types: Vec<u32>,
 }
